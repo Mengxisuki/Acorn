@@ -69,6 +69,12 @@ npx -y pnpm@10.12.3 tauri build
 
 不生成更新包（无需私钥）的本地试用包：加 `--config '{"bundle":{"createUpdaterArtifacts":false}}'`。
 
+### GitHub Actions 打包
+
+推送 `main` 会自动构建试用包，无需签名密钥。打开对应的运行记录，在 Artifacts 下载 `acorn-windows-x64`（包含 `setup.exe` 和 `.msi`）或 `acorn-macos-arm64`（包含 `.dmg`）。[Release 工作流](https://github.com/Mengxisuki/Acorn/actions/workflows/release.yml)
+
+正式发布前，在仓库的 Actions Secrets 设置 `TAURI_SIGNING_PRIVATE_KEY`（`~/.tauri/acorn.key` 文件全文）和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`（私钥密码）。推送 `v*` 标签会发布 GitHub Release，并上传应用自动更新使用的 `latest.json`。[Actions Secrets 设置](https://github.com/Mengxisuki/Acorn/settings/secrets/actions)
+
 ## 未完成事项
 
 见 `docs/handoff.md`：删除剩余的供应商管理代码与预设、聚合模式、云同步、官方账号登录；路由网关接入 Oak 线路顺延；更新签名公钥替换为 Acorn 自己的密钥。
