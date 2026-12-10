@@ -340,7 +340,7 @@ describe("Qoder accounts in the Authorization Center", () => {
     },
   );
 
-  it("offers to collect a Qoder sign-in that CC Switch has not saved yet", async () => {
+  it("offers to collect a Qoder sign-in that Acorn has not saved yet", async () => {
     authState.cn = {
       installed: true,
       loggedIn: true,

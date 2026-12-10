@@ -181,7 +181,7 @@ pub async fn get_agy_desktop_status() -> Result<crate::agy_config::AgyDesktopSta
         .map_err(|e| format!("检测 Antigravity 桌面应用失败: {e}"))
 }
 
-/// 开着网关、会压过 CC Switch 设置的 Antigravity 系统级配置的路径；没有则为 `None`。
+/// 开着网关、会压过 Acorn 设置的 Antigravity 系统级配置的路径；没有则为 `None`。
 /// 只返回路径，文件里的地址和 Key 不出后端。
 #[tauri::command]
 pub async fn get_agy_admin_gateway_path() -> Result<Option<String>, String> {
@@ -282,11 +282,11 @@ pub async fn open_app_config_folder(handle: AppHandle) -> Result<bool, String> {
     Ok(true)
 }
 
-/// 在文件管理器中定位应用诊断日志 cc-switch.log；文件还没生成时打开日志目录
+/// 在文件管理器中定位应用诊断日志 acorn.log；文件还没生成时打开日志目录
 #[tauri::command]
 pub async fn reveal_app_log_file() -> Result<bool, String> {
     let log_dir = crate::panic_hook::get_log_dir();
-    let log_file = log_dir.join("cc-switch.log");
+    let log_file = log_dir.join("acorn.log");
 
     let target = if log_file.exists() {
         log_file

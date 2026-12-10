@@ -1,6 +1,6 @@
 //! 通过 `agy acp --login` 进行 Antigravity 官方登录（支持 ACP 的新版 agy）。
 //!
-//! 全程委托给未经修改的官方 `agy` 二进制：CC Switch 不持有 OAuth 客户端标识、不直接请求
+//! 全程委托给未经修改的官方 `agy` 二进制：Acorn 不持有 OAuth 客户端标识、不直接请求
 //! Google、也不伪造 User-Agent。启动时会移除 `SSH_*` 与文件存储开关以让 `agy` 把令牌写回
 //! 系统钥匙串，同时拦截 `agy` 内部的 `OpenBrowser` 调用，使前端 `deliverLoginLink()` 成为
 //! 打开浏览器的唯一控制点（遵循授权中心开关并避免重复打开）；`agy` 把 Google 授权链接打到
@@ -432,7 +432,7 @@ pub(crate) mod unix_browser_shim {
         }
     }
 
-    /// 在 CC Switch 应用数据目录下准备 `0700` 私有目录和 `0700` 空操作拦截脚本
+    /// 在 Acorn 应用数据目录下准备 `0700` 私有目录和 `0700` 空操作拦截脚本
     /// （macOS 为 `open`，Linux 为 `xdg-open`），避开可能带 `noexec` 挂载的 `/tmp`。
     /// 已有且内容、权限（含特殊权限位）均匹配时直接复用，否则先写临时文件再原子 rename，
     /// 避免并发触发 ETXTBSY；最后用 `access(X_OK)` 校验所在文件系统确实允许执行，
@@ -558,7 +558,7 @@ pub(crate) mod unix_browser_shim {
     }
 }
 
-/// 拦截 `agy acp --login` 内部的 `auth.OpenBrowser(authURL)` 调用，避免绕过 CC Switch 的
+/// 拦截 `agy acp --login` 内部的 `auth.OpenBrowser(authURL)` 调用，避免绕过 Acorn 的
 /// 「登录时自动打开浏览器」开关或在开关开启时重复打开浏览器。
 pub(crate) fn apply_browser_suppression(
     command: &mut tokio::process::Command,

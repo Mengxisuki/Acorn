@@ -21,7 +21,7 @@ pub(crate) const LOGIN_SURFACE_TERMINAL: &str = "terminal";
 pub(crate) const LOGIN_SURFACE_DESKTOP: &str = "desktop";
 
 /// 「添加账号」的登录入口：找到 agy 就在终端里跑（现有方式）；没找到但装了 Antigravity
-/// 桌面端就交给桌面端登录（桌面端 Sign in 与 CLI 共用同一把系统钥匙串，CC Switch 只观察
+/// 桌面端就交给桌面端登录（桌面端 Sign in 与 CLI 共用同一把系统钥匙串，Acorn 只观察
 /// 收录，不用 agy 的 OAuth 客户端）。都没有时返回 `Missing`。
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum LoginSurface {
@@ -347,7 +347,7 @@ fn format_unix_login_command(bin: Option<&Path>, proxy_vars: &[(&str, String)]) 
     parts.join(" ")
 }
 
-/// Go 版 agy 不读系统代理：CC Switch 设了全局代理时，登录终端里也带上（含 SOCKS5）。
+/// Go 版 agy 不读系统代理：Acorn 设了全局代理时，登录终端里也带上（含 SOCKS5）。
 /// 用户环境里已经设了的变量不覆盖。
 fn login_proxy_vars() -> Vec<(&'static str, String)> {
     crate::proxy::http_client::get_current_proxy_url()

@@ -11,7 +11,7 @@ import { providersApi } from "@/lib/api/providers";
 import { providersQueryOptions } from "@/lib/query/queries";
 import { createTestQueryClient } from "../utils/testQueryClient";
 
-// Pi、Kimi、Copilot CLI 等应用的供应商列表现读客户端自己的文件，CC Switch 收不到外部改动的
+// Pi、Kimi、Copilot CLI 等应用的供应商列表现读客户端自己的文件，Acorn 收不到外部改动的
 // 事件：供应商页只能靠切回窗口重读。授权中心另在自己的订阅上缓存 30 秒。
 describe("providers query freshness", () => {
   beforeEach(() => {

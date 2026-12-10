@@ -10,11 +10,11 @@
 //!   经写入引擎原位改这一个键。
 //! - Grok Build、MiniMax Code、OpenClaw、Pi、Antigravity：见各自的子模块。
 //!
-//! 写锁只在 CC Switch 自己写文件时拿（Codex 和 Pi 的启停、Pi 本地包的卸载）。CLI 改自己的配置和用户手改
+//! 写锁只在 Acorn 自己写文件时拿（Codex 和 Pi 的启停、Pi 本地包的卸载）。CLI 改自己的配置和用户手改
 //! 文件是一回事：切换供应商写之前本来就会重读比对，所以 CLI 调用期间（安装、更新最长
 //! 300 秒）不拿锁，不挡切换、托盘和退出。CLI 的 stdin 是 null，要确认的操作立刻失败。
 //!
-//! CLI 读的配置目录和 CC Switch 读的必须是同一份：设置里覆盖了目录时，用各应用的环境变量
+//! CLI 读的配置目录和 Acorn 读的必须是同一份：设置里覆盖了目录时，用各应用的环境变量
 //! （`CLAUDE_CONFIG_DIR`、`CODEX_HOME`、`GROK_HOME`、`PI_CODING_AGENT_DIR`……）告诉 CLI。
 
 mod agy;
@@ -45,14 +45,14 @@ use crate::mode::state::{op, PendingTarget};
 pub const CLI_NOT_INSTALLED: &str = "PLUGIN_CLI_NOT_INSTALLED";
 
 /// Claude Code 要用户亲自确认市场声明的命令（命令来源的插件、取归档用的 headersHelper）
-/// 时返回的错误码。CC Switch 不传 `-y` 代为同意，前端提示用户去终端里装。
+/// 时返回的错误码。Acorn 不传 `-y` 代为同意，前端提示用户去终端里装。
 pub const NEEDS_TERMINAL_CONFIRM: &str = "PLUGIN_NEEDS_TERMINAL_CONFIRM";
 
 /// 插件目录正被同应用的其它进程占用（例如 Windows 下运行中的 Antigravity Hub / agy 会话），
 /// 无法替换或移除目录时返回的错误码，前端据此提示关闭相关进程后重试。
 pub const PLUGIN_IN_USE: &str = "PLUGIN_IN_USE";
 
-/// 插件装在 CC Switch 无法原地更新的位置（Antigravity 旧版的数字目录）时返回的错误码，
+/// 插件装在 Acorn 无法原地更新的位置（Antigravity 旧版的数字目录）时返回的错误码，
 /// 前端提示用户卸载后从「发现」重新安装。
 pub const UPDATE_NEEDS_REINSTALL: &str = "PLUGIN_UPDATE_NEEDS_REINSTALL";
 
@@ -124,7 +124,7 @@ pub struct PluginEntry {
     pub scope: Option<String>,
     /// Claude Code 项目 / 本地范围安装所属的项目目录；其它范围和应用没有。
     pub project_path: Option<String>,
-    /// CC Switch 能不能启停它：Claude Code 只管 user 范围（项目范围的跟着项目目录走）。
+    /// Acorn 能不能启停它：Claude Code 只管 user 范围（项目范围的跟着项目目录走）。
     pub manageable: bool,
     /// 能不能卸载、更新：OpenClaw 随程序自带的插件只能开关。
     pub removable: bool,
@@ -288,14 +288,14 @@ fn cli_context(app: PluginApp) -> (Vec<(&'static str, String)>, PathBuf) {
             (dir, env)
         }
         PluginApp::Codex => {
-            // 总是显式传：启停开关由 CC Switch 直接改 `<dir>/config.toml`，CLI 必须读写同一份；
+            // 总是显式传：启停开关由 Acorn 直接改 `<dir>/config.toml`，CLI 必须读写同一份；
             // 否则 GUI 进程继承来的 CODEX_HOME 会让两边各改各的。`~/.codex` 本就是 Codex 的默认值。
             let dir = crate::codex_config::get_codex_config_dir();
             let env = vec![("CODEX_HOME", dir.to_string_lossy().into_owned())];
             (dir, env)
         }
-        // 下面几个同理总是显式传，CLI 和 CC Switch 用同一个目录（Grok Build 的启停状态由
-        // CC Switch 直接读 `<GROK_HOME>/config.toml`）。
+        // 下面几个同理总是显式传，CLI 和 Acorn 用同一个目录（Grok Build 的启停状态由
+        // Acorn 直接读 `<GROK_HOME>/config.toml`）。
         PluginApp::Grok => {
             let dir = crate::grok_config::get_grok_config_dir();
             let env = vec![("GROK_HOME", dir.to_string_lossy().into_owned())];
@@ -334,7 +334,7 @@ fn cli_context(app: PluginApp) -> (Vec<(&'static str, String)>, PathBuf) {
             (crate::agy_config::agy_dir(), env)
         }
     };
-    // CC Switch 启动时给自己设了 RUST_BACKTRACE=1（panic_hook），子进程会继承：Codex 这类
+    // Acorn 启动时给自己设了 RUST_BACKTRACE=1（panic_hook），子进程会继承：Codex 这类
     // Rust 写的 CLI 一报错就把整段堆栈打进 stderr，进而塞满失败提示。这里显式关掉。
     // anyhow 先认 RUST_LIB_BACKTRACE，两个一起设。
     env.push(("RUST_BACKTRACE", "0".to_string()));
@@ -1038,7 +1038,7 @@ fn run_action(
 pub fn install_plugin(app: PluginApp, id: &str) -> Result<PluginActionOutcome, String> {
     validate_install_plugin_id(app, id)?;
     match app {
-        // 不传 -y：市场声明了安装命令的插件要用户在终端里亲自确认，CC Switch 不代为同意。
+        // 不传 -y：市场声明了安装命令的插件要用户在终端里亲自确认，Acorn 不代为同意。
         // CLI 的 stdin 是 null，这种插件会立刻失败（`NEEDS_TERMINAL_CONFIRM`），不会等到超时。
         PluginApp::Claude => run_cli(
             app,
@@ -1163,7 +1163,7 @@ pub fn set_plugin_enabled(
     }
 }
 
-/// 记录每个 Codex 插件最近一次经 CC Switch 切换开关的序号和目标值。
+/// 记录每个 Codex 插件最近一次经 Acorn 切换开关的序号和目标值。
 /// 更新停用的 Codex 插件期间如果中途改过开关，装完按最新的意愿收尾，不再误把它停用回去。
 static CODEX_TOGGLE_STATE: OnceLock<Mutex<HashMap<String, (u64, bool)>>> = OnceLock::new();
 
@@ -1201,7 +1201,7 @@ fn should_restore_codex_disabled(
 
 /// 改 `config.toml` 里这个插件的开关；返回文件是否有变化。
 ///
-/// 插件管理里只有这一步是 CC Switch 自己写文件，和切换供应商写 `config.toml` 走同一条路：
+/// 插件管理里只有这一步是 Acorn 自己写文件，和切换供应商写 `config.toml` 走同一条路：
 /// 拿 Codex 的写锁、先补完上一次没做完的写入，经写入引擎按 0600 发布（文件里有第三方
 /// Key）；发布前重读比对，CLI 或用户恰好改过就以新内容为底重算。
 fn write_codex_plugin_enabled(db: &Database, id: &str, enabled: bool) -> Result<bool, String> {
@@ -2000,7 +2000,7 @@ enabled = false
         }
     }
 
-    /// 子进程不继承 CC Switch 自己的 RUST_BACKTRACE=1，CLI 报错时不带堆栈。
+    /// 子进程不继承 Acorn 自己的 RUST_BACKTRACE=1，CLI 报错时不带堆栈。
     #[test]
     #[serial_test::serial]
     fn cli_env_turns_off_rust_backtraces() {

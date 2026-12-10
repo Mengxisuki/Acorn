@@ -624,7 +624,7 @@ impl SkillService {
 
     /// 更新时检查一个应用目录里的同名条目。Pi / Omp 的技能目录常由 Pi 自己管理，同名
     /// 条目可能是指向别处（如 `~/.agents/skills/`）的软链或用户自己的目录：这类条目不归
-    /// CC Switch，跳过不刷新，其余应用照常更新，而不是让整个更新失败（#6675）。其他应用
+    /// Acorn，跳过不刷新，其余应用照常更新，而不是让整个更新失败（#6675）。其他应用
     /// 仍按原规则拒绝。
     pub(super) fn inspect_update_destination(
         app: &AppType,
@@ -635,7 +635,7 @@ impl SkillService {
         match Self::inspect_pi_skill_destination(source, destination, directory, app) {
             Err(error) if matches!(app, AppType::Pi | AppType::Omp) => {
                 log::warn!(
-                    "跳过更新 {:?} 中不受 CC Switch 管理的同名 Skill {}: {error}",
+                    "跳过更新 {:?} 中不受 Acorn 管理的同名 Skill {}: {error}",
                     app,
                     destination.display()
                 );

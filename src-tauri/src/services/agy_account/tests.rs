@@ -340,7 +340,7 @@ mod switching {
     async fn switching_stashes_an_uncollected_displaced_login_without_collecting_it() {
         let (dir, login, manager) = manager();
         add(&manager, "bob").await;
-        // agy 登着一个 CC Switch 还没见过的号
+        // agy 登着一个 Acorn 还没见过的号
         set_live(&login, &credential("alice", "a1"));
         let original = login.value.lock().unwrap().clone().unwrap();
 
@@ -549,7 +549,7 @@ mod switching {
         manager.import_current().await.unwrap();
         assert_eq!(manager.current_account_id().await.as_deref(), Some("bob"));
 
-        // 在 CC Switch 里删掉的号不再收回来
+        // 在 Acorn 里删掉的号不再收回来
         manager.remove("bob").await.unwrap();
         assert_eq!(manager.current_account_id().await, None);
         assert_eq!(*login.writes.lock().unwrap(), 0);
@@ -600,7 +600,7 @@ mod switching {
     #[tokio::test]
     async fn desktop_login_imports_an_untracked_keychain_login_right_away() {
         let (_dir, login, manager) = manager();
-        // 桌面端已经登录（钥匙串里有、CC Switch 还没收录）：这次「添加账号」要的就是它，
+        // 桌面端已经登录（钥匙串里有、Acorn 还没收录）：这次「添加账号」要的就是它，
         // 第一次轮询直接收录，不用重新登录
         set_live(&login, &credential("alice", "a1"));
         let start = manager.start_login_desktop().await.unwrap();

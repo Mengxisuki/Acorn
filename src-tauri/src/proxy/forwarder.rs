@@ -2176,8 +2176,8 @@ impl RequestForwarder {
 
         // Codex 远程压缩，以及同一线程里别家回合留下的状态（见 `codex_compaction`）。
         // Chat / Anthropic 转换在转换器里处理；这里管原样转发的两种上游：官方清掉
-        // CC Switch 产出、官方一定会拒的条目，原生 Responses 第三方把压缩触发和
-        // CC Switch 包装的压缩摘要改成普通消息。看不出来源的密文原样发出，被拒后由
+        // Acorn 产出、官方一定会拒的条目，原生 Responses 第三方把压缩触发和
+        // Acorn 包装的压缩摘要改成普通消息。看不出来源的密文原样发出，被拒后由
         // `opaque_state_rectifier` 处理。请求里没有这些条目时逐字节不变。
         if matches!(app_type, AppType::Codex)
             && !codex_responses_to_chat

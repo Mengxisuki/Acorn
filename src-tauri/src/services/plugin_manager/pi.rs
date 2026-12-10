@@ -8,10 +8,10 @@
 //!   四格缩进是安装目录）；版本、描述读安装目录的 `package.json`。工作目录是 agent 目录，
 //!   不会读到某个项目的 `.pi/settings.json`，所以只有 user 段。
 //! - 发现：Pi 包画廊收录带 `pi-package` 关键词的 npm 包，直接查 npm registry 的搜索接口
-//!   （走 CC Switch 的全局代理），按 `npm:<包名>` 安装。
+//!   （走 Acorn 的全局代理），按 `npm:<包名>` 安装。
 //! - 启停：Pi 没有包级的开关命令。官方的过滤语法里资源数组写 `[]` 表示一项都不加载，
 //!   停用就把条目写成对象形式、四类资源都设为 `[]`；用户原有的过滤先存进
-//!   `ccSwitchFilters`，重新启用时还原（Pi 不认这个键，会原样保留它）。这一步由 CC Switch
+//!   `ccSwitchFilters`，重新启用时还原（Pi 不认这个键，会原样保留它）。这一步由 Acorn
 //!   经写入引擎改 `settings.json`，只动这一个条目。
 //! - 参数只能是安全字符（见 `is_safe_tool_command_arg`）：`~/x`、`C:\x` 这类本地来源交不给
 //!   CLI，卸载时直接删条目（`pi remove` 对本地来源本来也只删条目）；交不出去的远程来源
@@ -130,7 +130,7 @@ pub(super) fn is_local_source(source: &str) -> bool {
 
 /// CLI 交不出去时的提示（来源里有空格、`~`、`\` 之类）。
 pub(super) fn terminal_hint(command: &str, source: &str) -> String {
-    format!("This package source can't be passed safely from CC Switch. Run `pi {command} {source}` in a terminal instead.")
+    format!("This package source can't be passed safely from Acorn. Run `pi {command} {source}` in a terminal instead.")
 }
 
 // ───────────────────────────── settings.json ─────────────────────────────

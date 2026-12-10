@@ -28,7 +28,7 @@ use super::gemini_editor::diff_objects;
 /// 编辑器显示的 `config.json` 放在行的这个键下；存行前去掉。
 pub const LIVE_CONFIG_KEY: &str = "liveConfig";
 
-/// CC Switch 在 `config.json` 里拥有的顶层键：关键字段和独有字段。
+/// Acorn 在 `config.json` 里拥有的顶层键：关键字段和独有字段。
 fn owned_top(key: &str) -> bool {
     floor::agy_floor_top(key) || floor::AGY_EXCLUSIVE_TOP.contains(&key)
 }
@@ -102,7 +102,7 @@ pub(crate) struct AgyEditorPlan {
     pub edits: AgyEdits,
 }
 
-/// 显示的 `config.json` 去掉 CC Switch 拥有的顶层键。不是对象（没有、或用户改成了别的）
+/// 显示的 `config.json` 去掉 Acorn 拥有的顶层键。不是对象（没有、或用户改成了别的）
 /// 时为 `None`。
 fn global_part(row: &Value) -> Option<Map<String, Value>> {
     let mut doc = row.get(LIVE_CONFIG_KEY)?.as_object()?.clone();
@@ -141,7 +141,7 @@ pub(crate) fn plan_save(
 }
 
 /// 写 `config.json`：先按三方比较应用编辑器的全局改动，再换关键字段。全局改动不含
-/// CC Switch 拥有的顶层键，两步互不覆盖。
+/// Acorn 拥有的顶层键，两步互不覆盖。
 pub(crate) struct ConfigWrite<'a> {
     pub edits: Option<&'a AgyEdits>,
     pub key_fields: Option<&'a JsonPatch>,

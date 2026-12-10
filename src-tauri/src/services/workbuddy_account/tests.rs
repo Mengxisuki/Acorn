@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::*;
 
-/// 全部落在临时目录里：CC Switch 数据目录、假的 auth 目录、假的 keyblob。
+/// 全部落在临时目录里：Acorn 数据目录、假的 auth 目录、假的 keyblob。
 struct Fixture {
     _dir: tempfile::TempDir,
     data_dir: PathBuf,
@@ -205,7 +205,7 @@ fn detects_workbuddy_processes_but_not_look_alikes() {
     ));
     assert!(is_workbuddy_process("/opt/WorkBuddy/workbuddy"));
     assert!(!is_workbuddy_process(
-        "/tmp/target/bundle/macos/CC Switch Dev WorkBuddy.app/Contents/MacOS/cc-switch"
+        "/tmp/target/bundle/macos/Acorn Dev WorkBuddy.app/Contents/MacOS/cc-switch"
     ));
     assert!(!is_workbuddy_process(
         "/Applications/CodeBuddy.app/Contents/MacOS/Electron"

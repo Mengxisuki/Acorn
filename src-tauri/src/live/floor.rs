@@ -1,7 +1,7 @@
 //! 关键字段（「地板」）与供应商独有字段的定义。
 //!
 //! 关键字段回答四个问题：请求发到哪、凭什么鉴权、哪个模型名、说哪种协议。它们完全
-//! 归供应商所有，切换时一律清空再写目标供应商的值；其余键归用户和客户端，CC Switch
+//! 归供应商所有，切换时一律清空再写目标供应商的值；其余键归用户和客户端，Acorn
 //! 不写也不删。
 //!
 //! 只有「整个前缀都属于连接和鉴权」的地方才按前缀匹配（`ANTHROPIC_*`、`AWS_*`、
@@ -69,7 +69,7 @@ pub const CLAUDE_FLOOR_TOP: &[&str] = &[
     // 备用模型链；模型 ID → 供应商专属 ID（如 Bedrock ARN）。
     "fallbackModel",
     "modelOverrides",
-    // `/model` 选择器的行：聚合模式下是 CC Switch 列的 Stack 模型，其余时候不留。
+    // `/model` 选择器的行：聚合模式下是 Acorn 列的 Stack 模型，其余时候不留。
     "modelPicker",
     // advisor 只在 Anthropic API 上可用。
     "advisorModel",
@@ -146,13 +146,13 @@ pub const CODEX_FLOOR_NESTED: &[&[&str]] = &[
     &["memories", "consolidation_model"],
 ];
 
-/// CC Switch 写进 Codex live 的供应商表。
+/// Acorn 写进 Codex live 的供应商表。
 pub const CODEX_PROVIDER_TABLE: &[&str] = &["model_providers", "custom"];
 
 /// Codex 的供应商独有字段（顶层）。
 ///
 /// `web_search` 的值不来自行文本，而由 `codex_native_gateway_rejects_web_search`
-/// 按供应商判定（需要时为 `"disabled"`）。其余几个会绕过 CC Switch 生成的模型目录，
+/// 按供应商判定（需要时为 `"disabled"`）。其余几个会绕过 Acorn 生成的模型目录，
 /// 覆盖按模型设好的能力。
 pub const CODEX_EXCLUSIVE_TOP: &[&str] = &[
     "web_search",
@@ -210,7 +210,7 @@ pub const DESKTOP_PROFILE_SEED: &[&str] =
 
 /// Antigravity `~/.gemini/config/config.json` 顶层的关键字段：Enterprise Gateway 的网关块
 /// （地址、凭据、协议、请求头）和模型清单，各自整块属于供应商。同一个文件里的 `plugins`、
-/// `sidecars`、`userSettings` 归 Antigravity 和用户，CC Switch 不碰。
+/// `sidecars`、`userSettings` 归 Antigravity 和用户，Acorn 不碰。
 ///
 /// agy CLI 1.5.20 和桌面版 2.36.0 都读这个位置（实测）；官方文档写的
 /// `~/.antigravity/settings.json` 两者都不读。

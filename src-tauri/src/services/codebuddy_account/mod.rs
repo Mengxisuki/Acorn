@@ -1,23 +1,23 @@
-//! CodeBuddy 的官方账号：在 CC Switch 里收录、切换。
+//! CodeBuddy 的官方账号：在 Acorn 里收录、切换。
 //!
 //! CodeBuddy 只有一份全局登录：`<数据目录>/CodeBuddyExtension/Data/Public/auth/` 下的
 //! `Tencent-Cloud.coding-copilot.info`（明文 JSON，0600；国内版、国际版共用，靠 `auth.domain`
-//! 区分）。运行中的 CLI 监听这个目录，文件一变就换号。CC Switch 自己存每个账号的整份文件
+//! 区分）。运行中的 CLI 监听这个目录，文件一变就换号。Acorn 自己存每个账号的整份文件
 //! （`codebuddy_accounts.json`，0600，不随云同步），切换就是把目标账号那份写回去。账号按
 //! `account.uid` + `auth.domain` 区分。
 //!
 //! 几条规矩：
-//! - 官方登录走 CodeBuddy 私有接口，CC Switch 不自己做 OAuth：加号靠「收录当前登录」或在终端里
+//! - 官方登录走 CodeBuddy 私有接口，Acorn 不自己做 OAuth：加号靠「收录当前登录」或在终端里
 //!   运行 `codebuddy` 让用户登录，等凭据文件变了再收录。已经登着号时 CLI 不会再进登录界面，
 //!   所以先收录现在的号，再写一份登出标记（和 CLI 的 `/logout` 一样：凭据文件不动、不调服务端，
 //!   CLI 见到标记就当没登录）；用户放弃时删掉自己写的标记，原来的登录就回来了。
-//! - 令牌由 CodeBuddy 自己续期，CC Switch 从不续期。所以写之前先把文件里现在那份收回来（CLI 可能
+//! - 令牌由 CodeBuddy 自己续期，Acorn 从不续期。所以写之前先把文件里现在那份收回来（CLI 可能
 //!   已经续过期）；不认识的号直接收录，切走也不会丢。
 //! - 认不出格式的内容（比如 WorkBuddy 托管时的 `$wbEncrypted` 加密信封）整份原样暂存到
 //!   `codebuddy-login-stash.json`，不解析，也不拿别的号覆盖它。
 //! - 写文件前拿 CodeBuddy / WorkBuddy 共用的目录锁，临时文件 → fsync → rename，写完删掉登出标记
 //!   再读回核对。
-//! - 从 CC Switch 删账号只删自己的副本，永远不动 CodeBuddy 的文件（不替它登出）。
+//! - 从 Acorn 删账号只删自己的副本，永远不动 CodeBuddy 的文件（不替它登出）。
 //! - 不往 settings.json 的 env 写 `CODEBUDDY_API_KEY` / `CODEBUDDY_AUTH_TOKEN`。
 //! - 额度只用副本里的 accessToken 只读查询，不续期（见 [`quota`]）。
 
@@ -37,7 +37,7 @@ use crate::error::AppError;
 
 const STORE_FILENAME: &str = "codebuddy_accounts.json";
 const STASH_FILENAME: &str = "codebuddy-login-stash.json";
-/// 进行中的终端登录写下的登出标记内容。归属原本只记在内存里，CC Switch 中途退出后
+/// 进行中的终端登录写下的登出标记内容。归属原本只记在内存里，Acorn 中途退出后
 /// 就认不出那份标记了；落盘后启动时还能把它收回去（见 [`CodebuddyAccountManager::recover_stale_marker`]）。
 const MARKER_RECORD_FILENAME: &str = "codebuddy-login-marker.txt";
 /// 暂存最多留这么多份（同样的内容只留一份）
@@ -534,7 +534,7 @@ impl CodebuddyAccountManager {
         Ok(())
     }
 
-    /// 只删 CC Switch 里的副本，不替 CodeBuddy 登出。
+    /// 只删 Acorn 里的副本，不替 CodeBuddy 登出。
     pub async fn remove(&self, account_id: &str) -> Result<(), AppError> {
         let mut store = self.store.lock().await;
         if store.accounts.remove(account_id).is_none() {
@@ -624,9 +624,7 @@ impl CodebuddyAccountManager {
             &self.data_dir.join(MARKER_RECORD_FILENAME),
             content.as_bytes(),
         ) {
-            log::warn!(
-                "[CodebuddyAccount] 记录登出标记失败，CC Switch 退出后将无法自动恢复: {error}"
-            );
+            log::warn!("[CodebuddyAccount] 记录登出标记失败，Acorn 退出后将无法自动恢复: {error}");
         }
         let credential = std::fs::read_to_string(self.credential_path()).ok();
         if credential.as_deref() != Some(raw) {
@@ -646,7 +644,7 @@ impl CodebuddyAccountManager {
         Ok(restored)
     }
 
-    /// 启动时调用：上次 CC Switch 退出时还有没登完的终端登录，它写的登出标记还在、内容也没变，
+    /// 启动时调用：上次 Acorn 退出时还有没登完的终端登录，它写的登出标记还在、内容也没变，
     /// 就删掉它，原来的登录回来（CLI 已登上新号或用户自己 /logout 过时标记不是这份，不碰）。
     pub async fn recover_stale_marker(&self) -> Result<bool, AppError> {
         let record = self.data_dir.join(MARKER_RECORD_FILENAME);
@@ -932,7 +930,7 @@ fn unrecognized_format() -> AppError {
     AppError::localized(
         "codebuddy.account.unrecognized",
         "CodeBuddy 的登录文件格式认不出（可能由 WorkBuddy 加密托管），已原样暂存，没有改动它",
-        "CodeBuddy's sign-in file is in a format CC Switch does not recognize (it may be encrypted by WorkBuddy). It was backed up as-is and left untouched.",
+        "CodeBuddy's sign-in file is in a format Acorn does not recognize (it may be encrypted by WorkBuddy). It was backed up as-is and left untouched.",
     )
 }
 

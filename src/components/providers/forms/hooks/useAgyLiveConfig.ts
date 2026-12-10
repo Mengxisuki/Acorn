@@ -4,7 +4,7 @@ import { providersApi } from "@/lib/api";
 /** 行里放编辑器投影的键（同后端 `agy_editor::LIVE_CONFIG_KEY`），存行前后端会去掉。 */
 export const AGY_LIVE_CONFIG_KEY = "liveConfig";
 
-/** CC Switch 在 config.json 里拥有的顶层键：随卡片切换，由表单上的选项决定。 */
+/** Acorn 在 config.json 里拥有的顶层键：随卡片切换，由表单上的选项决定。 */
 const OWNED_KEYS = ["gateway", "models", "caCertPath"];
 
 function asObject(value: unknown): Record<string, unknown> | null {
@@ -31,7 +31,7 @@ export function parseAgyLiveConfig(
 }
 
 /**
- * 把新投影里 CC Switch 拥有的键换进编辑器文本，其余内容（用户在编辑器里改的全局设置）
+ * 把新投影里 Acorn 拥有的键换进编辑器文本，其余内容（用户在编辑器里改的全局设置）
  * 保留。键在原文里的位置不变，新出现的排到最后。文本不是 JSON 对象时原样返回。
  */
 export function spliceAgyOwnedKeys(

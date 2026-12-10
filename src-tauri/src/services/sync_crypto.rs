@@ -143,7 +143,7 @@ pub fn decrypt(data: &[u8], passphrase: &str) -> Result<Vec<u8>, String> {
     Ok(plaintext.to_vec())
 }
 
-/// Check if data starts with a CC Switch encryption header (`CCSWITCH ENC ...`).
+/// Check if data starts with a Acorn encryption header (`CCSWITCH ENC ...`).
 pub fn is_encrypted(data: &[u8]) -> bool {
     data.starts_with(HEADER_PREFIX)
 }

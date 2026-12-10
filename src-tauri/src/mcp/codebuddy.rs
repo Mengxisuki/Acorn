@@ -5,13 +5,13 @@
 //! `<base>/.codebuddy.json` (legacy), where `<config>` is `CODEBUDDY_CONFIG_DIR` or
 //! `~/.codebuddy` and `<base>` is `CODEBUDDY_CONFIG_DIR` or `~`. Files are not merged,
 //! and `codebuddy mcp add -s user` writes to that same first existing file (creating
-//! `.mcp.json` only when none exists). CC Switch follows the same rule, so a server is
+//! `.mcp.json` only when none exists). Acorn follows the same rule, so a server is
 //! never written to a file CodeBuddy would shadow or ignore.
 //!
 //! Entries are close to the unified spec (`type` = stdio | http | sse with
 //! `command`/`args`/`env` or `url`/`headers`). Native-only fields (`defer_loading`,
 //! `tools`, ...), `disabledMcpServers`, the legacy file's `projects` map and every
-//! other key are preserved. CodeBuddy accepts JSONC here, but CC Switch only rewrites
+//! other key are preserved. CodeBuddy accepts JSONC here, but Acorn only rewrites
 //! strict JSON files so a user's comments are never lost.
 //!
 //! Docs: <https://www.codebuddy.ai/docs/cli/mcp>
@@ -110,7 +110,7 @@ fn read_for_write(path: &Path) -> Result<JsoncDocument, AppError> {
     }
     serde_json::from_str::<Value>(&text).map_err(|_| {
         AppError::Config(format!(
-            "CodeBuddy MCP file {} is not plain JSON (comments or trailing commas); CC Switch will not rewrite it",
+            "CodeBuddy MCP file {} is not plain JSON (comments or trailing commas); Acorn will not rewrite it",
             path.display()
         ))
     })?;
@@ -167,7 +167,7 @@ fn sync_file(path: &Path, id: &str, spec: Option<&Value>) -> Result<(), AppError
             }
             object.extend(unified_spec(spec).as_object().cloned().unwrap_or_default());
             servers.insert(id.into(), merged);
-            // Enabled in CC Switch means loaded by CodeBuddy: an id still listed in
+            // Enabled in Acorn means loaded by CodeBuddy: an id still listed in
             // the native `disabledMcpServers` would keep it off.
             if let Some(disabled) = desired
                 .get_mut("disabledMcpServers")
@@ -412,7 +412,7 @@ mod tests {
         fs::write(&path, commented).unwrap();
         // CodeBuddy reads JSONC, so import still works...
         assert!(read(&path).unwrap()["mcpServers"].is_object());
-        // ...but CC Switch never rewrites it.
+        // ...but Acorn never rewrites it.
         assert!(sync_file(&path, "s", Some(&json!({"command":"node"}))).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), commented);
         fs::write(&path, "{invalid").unwrap();

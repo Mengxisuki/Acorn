@@ -586,7 +586,7 @@ fn normalize_xai_function_tool_parameters(tool: &mut Value) -> bool {
 
     // Codex Desktop always injects automation_update with a root oneOf/anyOf
     // that includes a non-object (null) branch. xAI rejects the whole turn
-    // (farion1231/cc-switch#6815). Keep the tool callable, but force a plain
+    // (Mengxisuki/Acorn#6815). Keep the tool callable, but force a plain
     // object root the way CLIProxyAPI does.
     if is_automation_update_tool(function_tool_name(tool)) {
         let safe = xai_safe_empty_object_schema();

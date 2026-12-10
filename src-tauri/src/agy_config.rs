@@ -6,7 +6,7 @@
 //!
 //! - **官方登录卡**：在用户自己的 `~/.gemini` 下执行 `agy --model=<显示名>`（没设模型就是
 //!   `agy`），模型只对这次会话生效。登录凭据由 agy 自己保管（不在 `~/.gemini` 里）。
-//! - **第三方 Key 卡**：`agy --gemini_dir=<私有目录>`，私有目录在 `~/.cc-switch/agy/<供应商>/`。
+//! - **第三方 Key 卡**：`agy --gemini_dir=<私有目录>`，私有目录在 `~/.acorn/agy/<供应商>/`。
 //!   它的 `config/` 是真目录，共享的 `~/.gemini/config` 里除 `config.json` 外每一项都链回去
 //!   （MCP、Skills、插件照常共享），`config/config.json` 是共享那份加上这张卡的网关，所以
 //!   这个终端固定用这张卡。`AGY_LLM_GATEWAY_*` 等环境变量会逐字段压过文件，启动时一律清掉。
@@ -863,7 +863,7 @@ fn key_profile_patch() -> JsonPatch {
 }
 
 /// 撤掉 #8268 测试版写进真实 `settings.json` 的 `modelProvider`，模型和其余键不动。
-/// 这是 CC Switch 对真实 `settings.json` 唯一的写入。
+/// 这是 Acorn 对真实 `settings.json` 唯一的写入。
 pub(crate) fn release_model_provider(
     db: &crate::database::Database,
 ) -> Result<crate::mode::operation::OperationReport, AppError> {
@@ -1279,7 +1279,7 @@ fn resolve_real_agy_with_miss_bypass(
     dirs.extend(system_dirs.iter().cloned());
     let names: &[&str] = if cfg!(windows) {
         // 只认真正的二进制：`agy.cmd`/`agy` 是启动器脚本（npm 式 shim），CLI 卸载后残留的
-        // 脚本会把客户端文件重新下载回来，既不能当成 agy 还装着，更不能由 CC Switch 拉起。
+        // 脚本会把客户端文件重新下载回来，既不能当成 agy 还装着，更不能由 Acorn 拉起。
         &["agy.exe"]
     } else {
         &["agy"]
@@ -2006,7 +2006,7 @@ mod integration_tests {
             0o600
         );
         for file in walk(home.path()) {
-            if file.starts_with(crate::config::get_home_dir().join(".cc-switch")) {
+            if file.starts_with(crate::config::get_home_dir().join(".acorn")) {
                 continue;
             }
             let text = fs::read(&file).unwrap_or_default();

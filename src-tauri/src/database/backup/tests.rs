@@ -10,7 +10,7 @@ use serial_test::serial;
 async fn wal_import_and_restore_keep_pragmas_and_invalidate_cached_reads() {
     use crate::app_config::AppType;
     let home = TestHomeGuard::new();
-    let db_path = home.temp_dir.path().join(".cc-switch/cc-switch.db");
+    let db_path = home.temp_dir.path().join(".acorn/acorn.db");
     // Real databases may use a non-default page size. Backup into a WAL DB
     // must align the disposable source first, otherwise SQLite returns READONLY.
     Connection::open(&db_path)
@@ -123,9 +123,9 @@ impl TestHomeGuard {
         // Prevent the Windows legacy-HOME fallback without mutating HOME:
         // an existing default DB keeps get_app_config_dir() anchored under
         // CC_SWITCH_TEST_HOME and makes import exercise its safety backup.
-        let config_dir = temp_dir.path().join(".cc-switch");
+        let config_dir = temp_dir.path().join(".acorn");
         std::fs::create_dir_all(&config_dir).expect("create isolated config directory");
-        std::fs::File::create(config_dir.join("cc-switch.db"))
+        std::fs::File::create(config_dir.join("acorn.db"))
             .expect("create isolated database sentinel");
         let guard = Self {
             _env: env,
@@ -693,8 +693,8 @@ fn import_rejects_header_only_sql_and_keeps_existing_database() -> Result<(), Ap
         .import_sql_string(&header_only)
         .expect_err("缺少原始 schema 的文件必须被拒绝");
     assert!(
-        error.to_string().contains("required CC Switch tables")
-            || error.to_string().contains("CC Switch 必需表"),
+        error.to_string().contains("required Acorn tables")
+            || error.to_string().contains("Acorn 必需表"),
         "应由原始 schema 校验拒绝，实际错误: {error}"
     );
 
@@ -839,7 +839,7 @@ fn import_rejects_truncated_open_transaction_and_keeps_live_database() -> Result
     let exported = source.export_sql_string()?;
     let truncated = exported
         .strip_suffix("COMMIT;\nPRAGMA foreign_keys=ON;\n")
-        .expect("CC Switch export should end with a committed transaction");
+        .expect("Acorn export should end with a committed transaction");
 
     let target = Database::memory()?;
     {
@@ -1745,7 +1745,7 @@ fn backup_publish_retries_a_noclobber_name_collision() -> Result<(), AppError> {
             entry
                 .file_name()
                 .to_string_lossy()
-                .starts_with(".cc-switch-backup-")
+                .starts_with(".acorn-backup-")
         })
         .count();
     assert_eq!(
@@ -2246,9 +2246,9 @@ fn tidy_removes_only_stale_backup_temp_files() -> Result<(), AppError> {
     let _settings = SettingsGuard::with_backup_limits(1, None);
     let dir = backups_dir()?;
     let day = 24 * 3600;
-    let stale_temp = write_aged_file(&dir, ".cc-switch-backup-crash.tmp", 16, 2 * day)?;
-    let stale_journal = write_aged_file(&dir, ".cc-switch-backup-crash.tmp-journal", 16, 2 * day)?;
-    let fresh_temp = write_aged_file(&dir, ".cc-switch-backup-running.tmp", 16, 60)?;
+    let stale_temp = write_aged_file(&dir, ".acorn-backup-crash.tmp", 16, 2 * day)?;
+    let stale_journal = write_aged_file(&dir, ".acorn-backup-crash.tmp-journal", 16, 2 * day)?;
+    let fresh_temp = write_aged_file(&dir, ".acorn-backup-running.tmp", 16, 60)?;
     let unrelated = write_aged_file(&dir, "notes.tmp", 16, 2 * day)?;
     let older_backup = write_aged_file(&dir, "a.db", 16, 2 * day)?;
     let backup = write_aged_file(&dir, "b.db", 16, day)?;

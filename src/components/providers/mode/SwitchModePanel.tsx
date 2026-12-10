@@ -426,7 +426,7 @@ export function SwitchModePanel({
       </Notice>,
     );
   }
-  // 管理员下发的系统级配置优先于 CC Switch 写的文件，直连、路由、聚合和 Google 登录都受影响
+  // 管理员下发的系统级配置优先于 Acorn 写的文件，直连、路由、聚合和 Google 登录都受影响
   if (app === "agy" && agyAdminGatewayPath) {
     notices.push(
       <Notice

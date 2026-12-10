@@ -816,7 +816,7 @@ mod tests {
 
     #[test]
     fn test_mixed_sync_imports_full_history_when_never_scanned() {
-        // A database CC Switch has never scanned has no file cursor. Like a
+        // A database Acorn has never scanned has no file cursor. Like a
         // single-layout database, its first scan imports everything, counting
         // a message that exists in both layouts once.
         let source = mixed_database();

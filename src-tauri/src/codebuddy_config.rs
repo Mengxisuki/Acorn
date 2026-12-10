@@ -1,6 +1,6 @@
 //! CodeBuddy (Tencent) user-level custom models: `~/.codebuddy/models.json`.
 //!
-//! Each CC Switch provider owns exactly one entry of the native `models` array; the
+//! Each Acorn provider owns exactly one entry of the native `models` array; the
 //! provider key is the model `id`. Every other entry, `availableModels` and any unknown
 //! top-level key are preserved, and the existing layout survives through `JsoncDocument`.
 //! The file must stay strict JSON: CodeBuddy ignores it entirely when it has comments.
@@ -18,7 +18,7 @@ use std::{
     sync::Mutex,
 };
 
-/// Serializes CC Switch's own read-modify-write cycles on `models.json`.
+/// Serializes Acorn's own read-modify-write cycles on `models.json`.
 static MODELS_LOCK: Mutex<()> = Mutex::new(());
 
 /// Prefix CodeBuddy shows for models.json entries (e.g. in `--help` and `/model`).

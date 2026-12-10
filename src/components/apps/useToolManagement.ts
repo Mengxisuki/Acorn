@@ -574,7 +574,7 @@ function loadInstallReports(options?: { force?: boolean }): Promise<void> {
 
 /**
  * OpenCode 命令行实际用的那处是 OpenCode Desktop 自带的：它随 Desktop 应用更新，
- * CC Switch 不给它升级（npm 升级只会另装一份），也不算进「全部更新」和侧栏圆点。
+ * Acorn 不给它升级（npm 升级只会另装一份），也不算进「全部更新」和侧栏圆点。
  */
 export function isDesktopManagedTool(
   toolName: string,

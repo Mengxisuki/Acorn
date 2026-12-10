@@ -259,7 +259,7 @@ pub(super) fn apply_local_proxy_header_overrides(
 
 /// Antigravity 行里用户配的请求头（`gateway.customHeaders`）。直连时 agy 原样发出去，
 /// 路由模式下由代理补上，同名的盖过已有的。传输类的头不让改；鉴权头里只放行
-/// `x-goog-api-key`：直连时用户填了它，CC Switch 就不再写自己的，这里保持同样的结果。
+/// `x-goog-api-key`：直连时用户填了它，Acorn 就不再写自己的，这里保持同样的结果。
 pub(super) fn apply_agy_row_headers(headers: &mut http::HeaderMap, row: Vec<(String, String)>) {
     for (raw_name, raw_value) in row {
         let Ok(name) = http::HeaderName::from_bytes(raw_name.to_ascii_lowercase().as_bytes())

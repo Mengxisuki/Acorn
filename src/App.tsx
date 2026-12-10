@@ -1,7 +1,6 @@
 import {
   lazy,
   Suspense,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -12,15 +11,9 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { invoke } from "@tauri-apps/api/core";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ExternalLink,
-  KeyRound,
-  MoreHorizontal,
-  Plus,
-  Search,
-} from "lucide-react";
+import { ExternalLink, KeyRound, MoreHorizontal } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { Provider, VisibleApps } from "@/types";
+import type { VisibleApps } from "@/types";
 import { KNOWN_APP_TYPES, type AppTypeFilter } from "@/types/usage";
 import type { EnvConflict } from "@/types/env";
 import type { SubscriptionQuota } from "@/types/subscription";
@@ -29,10 +22,8 @@ import {
   invalidateClaudeOfficialLoginCaches,
   invalidateGrokCliLoginCaches,
 } from "@/lib/query/subscription";
-import { providersQueryOptions, useProvidersQuery } from "@/lib/query/queries";
 import { useSettingsQuery } from "@/lib/query/settings";
 import { proxyKeys } from "@/lib/query/proxy";
-import { piApi } from "@/lib/api/pi";
 import { providersApi } from "@/lib/api/providers";
 import { settingsApi } from "@/lib/api/settings";
 import type { AppId, ProviderSwitchEvent } from "@/lib/api";
@@ -41,15 +32,10 @@ import {
   checkAllEnvConflicts,
   checkEnvConflicts,
 } from "@/lib/api/env";
-import { useProviderActions } from "@/hooks/useProviderActions";
-import { planDuplicateSortOrder } from "@/hooks/useDragSort";
 import { useCopilotVscodeSyncNotifications } from "@/hooks/useCopilotVscodeSyncStatus";
-import { openclawKeys, useOpenClawHealth } from "@/hooks/useOpenClaw";
-import { hermesKeys, useOpenHermesWebUI } from "@/hooks/useHermes";
-import { zcodeKeys } from "@/hooks/useZcode";
+import { useOpenClawHealth } from "@/hooks/useOpenClaw";
+import { useOpenHermesWebUI } from "@/hooks/useHermes";
 import { hermesApi } from "@/lib/api/hermes";
-import type { ProviderEditorSave } from "@/lib/api/providers";
-import { useProxyStatus } from "@/hooks/useProxyStatus";
 import { useUsageCacheBridge } from "@/hooks/useUsageCacheBridge";
 import {
   useTrayAppPageSeen,
@@ -61,21 +47,10 @@ import {
   showCodexUnifyMigrationFinished,
   type CodexUnifyMigrationFinished,
 } from "@/utils/codexHistorySplitHint";
-import { useLastValidValue } from "@/hooks/useLastValidValue";
-import {
-  extractErrorMessage,
-  translateKimiProviderMutationError,
-  translatePiProviderMutationError,
-} from "@/utils/errorUtils";
+import { extractErrorMessage } from "@/utils/errorUtils";
 import { isTextEditableTarget } from "@/utils/domUtils";
 import { setZoom, stepZoom } from "@/lib/interfacePrefs";
-import { deepClone } from "@/utils/deepClone";
-import { isOfficialAccount } from "@/utils/providerCapabilities";
-import {
-  COPILOT_PROVIDER_ID_MAX,
-  normalizeCopilotProviderId,
-} from "@/config/copilotConfig";
-import { isLinux, isMac, isWindows } from "@/lib/platform";
+import { isLinux, isWindows } from "@/lib/platform";
 import {
   APP_STORAGE_KEY,
   appPageBelongsTo,
@@ -98,13 +73,8 @@ import {
 import { WindowControls } from "@/components/shell/WindowControls";
 import { APP_DISPLAY_NAME, AppGlyph } from "@/components/shell/AppGlyph";
 import { ProfileSwitcher } from "@/components/profiles/ProfileSwitcher";
-import { ProviderList } from "@/components/providers/ProviderList";
-import {
-  hasOpencodeDefinition,
-  isNativeOpencodeConfig,
-} from "@/components/providers/forms/helpers/opencodeFormUtils";
+import { OakToolView } from "@/components/oak/OakToolView";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { OpenTerminalDialog } from "@/components/providers/OpenTerminalDialog";
 import { discardUnsavedChanges, hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { RefreshAllQuotaButton } from "@/components/settings/auth/RefreshAllQuotaButton";
 import {
@@ -112,9 +82,7 @@ import {
   useToolUpdatesAvailable,
 } from "@/components/apps/useToolManagement";
 import { EnvWarningBanner } from "@/components/env/EnvWarningBanner";
-import { SwitchModePanel } from "@/components/providers/mode/SwitchModePanel";
 import { proxyApi } from "@/lib/api/proxy";
-import type { AppMode, StartupAttachFailure } from "@/types/proxy";
 import { DeepLinkImportDialog } from "@/components/DeepLinkImportDialog";
 import { FirstRunNoticeDialog } from "@/components/FirstRunNoticeDialog";
 import { WhatsNewNotice } from "@/components/WhatsNewDialog";
@@ -130,33 +98,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  useDisableCurrentOmo,
-  useDisableCurrentOmoSlim,
-} from "@/lib/query/omo";
-import { invalidatePiProviderCaches, usePiCurrentState } from "@/lib/query/pi";
 import { refreshAdditiveLiveState } from "@/lib/query/additiveLiveState";
 import OpenClawHealthBanner from "@/components/openclaw/OpenClawHealthBanner";
 import { DEFAULT_VISIBLE_APPS, orderAppIds } from "@/config/appConfig";
-import { EditProviderHost } from "@/components/providers/EditProviderHost";
-import { preloadOnIdle } from "@/lib/preloadOnIdle";
-import { useCreateEditProviderStore } from "@/components/providers/editProviderStore";
-import {
-  APP_IDS,
-  APP_IDS_WITH,
-  type AppIdWith,
-  appHas,
-} from "@/config/appSpecs";
+import { APP_IDS, APP_IDS_WITH, appHas } from "@/config/appSpecs";
 
-// Keep the provider page and event listeners ready at startup. Editors, charts
-// and secondary pages are loaded when the user first opens them.
-const loadAddProviderDialog = () =>
-  import("@/components/providers/AddProviderDialog");
-const AddProviderDialog = lazy(() =>
-  loadAddProviderDialog().then((m) => ({
-    default: m.AddProviderDialog,
-  })),
-);
+// 工具页与事件监听在启动时就绪；图表与次级页面在首次打开时再加载。
 const SettingsPage = lazy(() =>
   import("@/components/settings/SettingsPage").then((m) => ({
     default: m.SettingsPage,
@@ -180,7 +127,6 @@ const SessionManagerPage = lazy(() =>
     default: m.SessionManagerPage,
   })),
 );
-const UsageScriptModal = lazy(() => import("@/components/UsageScriptModal"));
 const UnifiedMcpPanel = lazy(() => import("@/components/mcp/UnifiedMcpPanel"));
 const PromptPanel = lazy(() => import("@/components/prompts/PromptPanel"));
 const UnifiedSkillsPanel = lazy(
@@ -220,12 +166,6 @@ function PageLoading() {
   );
 }
 
-interface SyncStatusUpdatedPayload {
-  source?: string;
-  status?: string;
-  error?: string;
-}
-
 type OpenClawConfigTab = "env" | "tools" | "agents";
 
 const getInitialApp = (): AppId => {
@@ -237,7 +177,7 @@ const getInitialApp = (): AppId => {
 };
 
 function App() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { hasUpdate } = useUpdate();
 
@@ -254,37 +194,6 @@ function App() {
   const [promptsApp, setPromptsApp] = useState<AppId>(() =>
     appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude",
   );
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [hasOpenedAdd, setHasOpenedAdd] = useState(false);
-  useEffect(() => {
-    if (isAddOpen) setHasOpenedAdd(true);
-  }, [isAddOpen]);
-  // 供应商搜索面板：页头按钮和 ⌘F 都能打开；换应用或离开供应商页就收起
-  const [providerSearchOpen, setProviderSearchOpen] = useState(false);
-  const [connectionStatusSlot, setConnectionStatusSlot] =
-    useState<HTMLDivElement | null>(null);
-  const isQoder = activeApp === "qoder";
-  useEffect(() => {
-    setProviderSearchOpen(false);
-  }, [activeApp, currentView]);
-  // 供应商页顶部正在看的那格（直连 / 路由 / 聚合），由 SwitchModePanel 报上来。打开新增、
-  // 编辑时记下当时那格（新增记在 formModeView，编辑随供应商记进 editProviderStore），
-  // 表单按它选布局：在聚合那格打开就是聚合的简化表单。
-  const [providerModeView, setProviderModeView] = useState<{
-    app: AppId;
-    view: AppMode;
-  } | null>(null);
-  const [formModeView, setFormModeView] = useState<AppMode>();
-  const handleProviderModeViewChange = useCallback(
-    (app: AppId, view: AppMode) => setProviderModeView({ app, view }),
-    [],
-  );
-  // 托盘里点了直连下需要路由的那家：打开应用页后弹「需要路由」对话框
-  const [trayNeedsRoute, setTrayNeedsRoute] = useState<{
-    app: AppId;
-    providerId: string;
-    nonce: number;
-  } | null>(null);
   const [mcpManagementBusy, setMcpManagementBusy] = useState(false);
   const [skillsNavigationBusy, setSkillsNavigationBusy] = useState(false);
   const [promptNavigationBusy, setPromptNavigationBusy] = useState(false);
@@ -319,18 +228,6 @@ function App() {
     }
   }, [visibleApps, activeApp]);
 
-  // 启动后把其他可见应用的供应商列表预取进缓存：第一次切过去直接有数据，不先画骨架
-  const providersPrefetchedRef = useRef(false);
-  useEffect(() => {
-    if (!settingsData || providersPrefetchedRef.current) return;
-    providersPrefetchedRef.current = true;
-    for (const app of APP_IDS) {
-      if (app !== activeApp && visibleApps[app]) {
-        void queryClient.prefetchQuery(providersQueryOptions(app));
-      }
-    }
-  }, [settingsData, visibleApps, activeApp, queryClient]);
-
   // 「启动时检查应用更新」（默认关）：打开了才在后台查一次，查到新版本侧栏「应用」上出现圆点
   const checkToolUpdatesOnStartup =
     settingsData?.checkToolUpdatesOnStartup ?? false;
@@ -342,18 +239,27 @@ function App() {
     void checkToolUpdatesInBackground();
   }, [checkToolUpdatesOnStartup]);
 
-  // 启动时没能接上路由 / 聚合、已退回直连的应用：在对应的应用页提示一次并给「重试」
-  const [startupFailures, setStartupFailures] = useState<
-    StartupAttachFailure[]
-  >([]);
+  // 启动时没能接上路由网关、已退回直连的应用：逐个提示一次，失败不能悄悄吞掉
   useEffect(() => {
     proxyApi
       .takeStartupAttachFailures()
       .then((failures) => {
-        if (failures?.length) setStartupFailures(failures);
+        for (const failure of failures ?? []) {
+          const app =
+            APP_DISPLAY_NAME[failure.appType as AppId] ?? failure.appType;
+          toast.warning(
+            t("mode.notice.attachFailed", {
+              app,
+              mode: t(`mode.names.${failure.stack ? "stack" : "route"}`),
+            }),
+            { description: failure.error, duration: 10000 },
+          );
+        }
       })
-      .catch(() => undefined);
-  }, []);
+      .catch((error) =>
+        console.error("[App] Failed to read startup attach failures", error),
+      );
+  }, [t]);
 
   // 应用专属页（工作区、记忆…）只属于它的应用；换了应用就回到供应商页
   useEffect(() => {
@@ -362,27 +268,9 @@ function App() {
     }
   }, [activeApp, currentView]);
 
-  // 正在编辑的供应商不放 App 的 state：开关编辑页时不让整个 App 和列表重渲染
-  const editProviderStore = useCreateEditProviderStore();
-  // 新增页和编辑页共用的表单很大，启动后空闲时先拉好（编辑页在 EditProviderHost 里预取）
-  useEffect(() => preloadOnIdle(loadAddProviderDialog), []);
-  const [usageProvider, setUsageProvider] = useState<Provider | null>(null);
-  const [usageModalSession, setUsageModalSession] = useState(0);
-  const openUsageScriptModal = useCallback((provider: Provider) => {
-    setUsageModalSession((n) => n + 1);
-    setUsageProvider(provider);
-  }, []);
-  const [confirmAction, setConfirmAction] = useState<{
-    provider: Provider;
-    action: "remove" | "delete";
-  } | null>(null);
-  const [terminalProvider, setTerminalProvider] = useState<Provider | null>(
-    null,
-  );
   const [envConflicts, setEnvConflicts] = useState<EnvConflict[]>([]);
   const [showEnvBanner, setShowEnvBanner] = useState(false);
 
-  const effectiveUsageProvider = useLastValidValue(usageProvider);
   const mainScrollRef = useRef<HTMLElement>(null);
   const providerScrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -402,139 +290,9 @@ function App() {
     }
   }, [activeApp, currentView]);
 
-  const { isRunning: isProxyRunning, takeoverStatus } = useProxyStatus();
-  const modeAppId = appHas(activeApp, "routeMode") ? activeApp : null;
-  // 换了应用、新面板还没报上来时为 undefined：表单按应用实际生效的模式
-  const currentModeView =
-    providerModeView?.app === activeApp ? providerModeView.view : undefined;
-  const openAddProvider = (modeView: AppMode | undefined) => {
-    setFormModeView(modeView);
-    setIsAddOpen(true);
-  };
-  const currentAppUsesProxy = modeAppId !== null;
-  const isCurrentAppTakeoverActive = modeAppId
-    ? takeoverStatus?.[modeAppId] || false
-    : false;
-
-  const { data, isLoading, refetch } = useProvidersQuery(activeApp, {
-    isProxyRunning: currentAppUsesProxy && isProxyRunning,
-  });
-  const { data: piCurrentState } = usePiCurrentState(activeApp === "pi");
-  const providers = useMemo(() => data?.providers ?? {}, [data]);
-  const currentProviderId = data?.currentProviderId ?? "";
   const isOpenClawView = activeApp === "openclaw" && isAppPage(currentView);
   const { data: openclawHealthWarnings = [] } =
     useOpenClawHealth(isOpenClawView);
-  const {
-    addProvider,
-    updateProvider,
-    switchProvider,
-    deleteProvider,
-    saveUsageScript,
-    setAsDefaultModel,
-  } = useProviderActions(
-    activeApp,
-    isProxyRunning && isCurrentAppTakeoverActive,
-  );
-  const handleEnablePiProvider = async (
-    provider: Provider,
-    app: AppIdWith<"piFamily">,
-  ) => {
-    try {
-      await providersApi.switch(provider.id, app);
-      await invalidatePiProviderCaches(queryClient, app);
-      await providersApi.updateTrayMenu().catch((error) => {
-        console.error(
-          "Failed to update tray menu after enabling Pi provider",
-          error,
-        );
-      });
-      toast.success(
-        t(`${app}.provider.enabled`, {
-          defaultValue: "已在 Pi 中启用",
-        }),
-        { closeButton: true },
-      );
-    } catch (error) {
-      const detail = extractErrorMessage(error);
-      toast.error(
-        t(`${app}.provider.enableFailed`, {
-          defaultValue: "无法在 Pi 中启用此供应商",
-        }),
-        {
-          description:
-            translatePiProviderMutationError(detail, t) || detail || undefined,
-          closeButton: true,
-        },
-      );
-    }
-  };
-
-  // Kimi「添加」只写进 config.toml、不改默认模型；「切换」走 switchProvider。
-  // Copilot CLI 的自带模型卡同理：「添加」只写进 providers.json，默认模型在 copilot 里用 /model 选
-  const handleAddNativeProvider = async (
-    provider: Provider,
-    app: "kimi" | "copilot" | "qoder",
-  ) => {
-    try {
-      await providersApi.addToLiveConfig(provider.id, app);
-    } catch (error) {
-      toast.error(
-        t("notifications.addFailed", {
-          error: extractErrorMessage(error) || t("common.unknown"),
-        }),
-        { closeButton: true },
-      );
-      return;
-    } finally {
-      await queryClient.invalidateQueries({ queryKey: ["providers", app] });
-    }
-    await providersApi.updateTrayMenu().catch((error) => {
-      console.error(
-        "Failed to update tray menu after adding provider to config",
-        error,
-      );
-    });
-    toast.success(
-      t("notifications.addToConfigSuccess", { defaultValue: "已添加到配置" }),
-      { closeButton: true },
-    );
-  };
-
-  const disableOmoMutation = useDisableCurrentOmo();
-  const handleDisableOmo = () => {
-    disableOmoMutation.mutate(undefined, {
-      onSuccess: () => {
-        toast.success(t("omo.disabled", { defaultValue: "OMO 已停用" }));
-      },
-      onError: (error: Error) => {
-        toast.error(
-          t("omo.disableFailed", {
-            defaultValue: "停用 OMO 失败: {{error}}",
-            error: extractErrorMessage(error),
-          }),
-        );
-      },
-    });
-  };
-
-  const disableOmoSlimMutation = useDisableCurrentOmoSlim();
-  const handleDisableOmoSlim = () => {
-    disableOmoSlimMutation.mutate(undefined, {
-      onSuccess: () => {
-        toast.success(t("omo.disabled", { defaultValue: "OMO 已停用" }));
-      },
-      onError: (error: Error) => {
-        toast.error(
-          t("omo.disableFailed", {
-            defaultValue: "停用 OMO 失败: {{error}}",
-            error: extractErrorMessage(error),
-          }),
-        );
-      },
-    });
-  };
-
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let active = true;
@@ -593,15 +351,6 @@ function App() {
     };
   }, [queryClient]);
 
-  useTauriEvent("universal-provider-synced", async () => {
-    await queryClient.invalidateQueries({ queryKey: ["providers"] });
-    try {
-      await providersApi.updateTrayMenu();
-    } catch (error) {
-      console.error("[App] Failed to update tray menu", error);
-    }
-  });
-
   // 开启统一会话历史后的后台迁入跑完了：提示用户现在可以重启 Codex
   useTauriEvent<CodexUnifyMigrationFinished>(
     CODEX_UNIFY_MIGRATION_FINISHED_EVENT,
@@ -623,53 +372,8 @@ function App() {
     });
   });
 
-  useTauriEvent<SyncStatusUpdatedPayload | null | undefined>(
-    "webdav-sync-status-updated",
-    async (payload) => {
-      const statusPayload = payload ?? {};
-      await queryClient.invalidateQueries({ queryKey: ["settings"] });
-      if (statusPayload.source !== "auto" || statusPayload.status !== "error") {
-        return;
-      }
-      toast.error(
-        t("settings.webdavSync.autoSyncFailedToast", {
-          error: statusPayload.error || t("common.unknown"),
-        }),
-      );
-    },
-  );
-
-  useTauriEvent<SyncStatusUpdatedPayload | null | undefined>(
-    "s3-sync-status-updated",
-    async (payload) => {
-      const statusPayload = payload ?? {};
-      await queryClient.invalidateQueries({ queryKey: ["settings"] });
-      if (statusPayload.source !== "auto" || statusPayload.status !== "error") {
-        return;
-      }
-      toast.error(
-        t("settings.s3Sync.autoSyncFailedToast", {
-          error: statusPayload.error || t("common.unknown"),
-        }),
-      );
-    },
-  );
-
-  useTauriEvent<{ appType: string; providerName: string }>(
-    "proxy-official-warning",
-    (payload) => {
-      toast.warning(
-        t("notifications.proxyOfficialWarning", {
-          name: payload.providerName,
-          defaultValue: `当前供应商 ${payload.providerName} 是官方供应商，建议切换到第三方供应商后再使用代理接管`,
-        }),
-        { duration: 8000 },
-      );
-    },
-  );
-
   // Codex / Grok Build 跟随系统代理发请求：发往本地路由的请求被系统代理接走时客户端只看到
-  // 空正文 502，CC Switch 这边没有日志（#9221），进入路由时后端自检一次，没回来就提示。
+  // 空正文 502，Acorn 这边没有日志（#9221），进入路由时后端自检一次，没回来就提示。
   useTauriEvent<{ appType: AppId; origin: string }>(
     "proxy-loopback-hijacked",
     (payload) => {
@@ -956,14 +660,6 @@ function App() {
   // ─── 导航 ───────────────────────────────────────────────────────────────
   // MCP / Skills / 提示词在进行中的操作会锁住导航（卸载面板会丢掉进行中的状态）
 
-  // 添加 / 编辑 / 用量脚本面板只盖住内容区，侧栏还能点。离开当前页就把它们关掉：
-  // 面板的 appId 跟着 activeApp 走，开着切应用会把 A 应用的供应商保存进 B 应用
-  const closeProviderPanels = () => {
-    setIsAddOpen(false);
-    editProviderStore.close();
-    setUsageProvider(null);
-  };
-
   // 整页编辑器里有未保存的修改：先确认，确认放弃后再执行这次导航
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
   const confirmLeave = (proceed: () => void) => {
@@ -978,7 +674,6 @@ function App() {
   ) => {
     if (managementBusyRef.current) return;
     if (confirmLeave(() => openSettings(section, appConfigTarget))) return;
-    closeProviderPanels();
     if (currentViewRef.current !== "settings") {
       settingsReturnViewRef.current = currentViewRef.current;
     }
@@ -994,7 +689,6 @@ function App() {
   const selectApp = (app: AppId) => {
     if (managementBusyRef.current) return;
     if (confirmLeave(() => selectApp(app))) return;
-    closeProviderPanels();
     setActiveApp(app);
     localStorage.setItem(APP_STORAGE_KEY, app);
     setCurrentView("providers");
@@ -1009,7 +703,6 @@ function App() {
     // 再点当前页不会离开：不弹确认，也不能清掉编辑页的未保存登记
     if (currentViewRef.current === page) return;
     if (confirmLeave(() => openPage(page))) return;
-    closeProviderPanels();
     if (page === "prompts" && currentViewRef.current !== "prompts") {
       // 提示词页默认选中侧栏里最后选的那个应用
       setPromptsApp(
@@ -1028,22 +721,13 @@ function App() {
       }
       if (!navigation.app) return;
       selectApp(navigation.app);
-      // 托盘先换应用：新应用那格还没报上来，按它实际生效的模式
-      if (navigation.intent === "add") openAddProvider(undefined);
-      if (navigation.intent === "needsRoute" && navigation.providerId) {
-        setTrayNeedsRoute({
-          app: navigation.app,
-          providerId: navigation.providerId,
-          nonce: Date.now(),
-        });
-      }
     };
     if (managementBusyRef.current || !confirmLeave(navigate)) navigate();
   });
 
   // 侧栏、⌘K 进用量统计看全部应用；只有应用页 ⋯ 进来时带应用筛选
   const openPageFromNav = (page: GlobalPage | "settings") => {
-    // 「设置」上的绿点说的是 CC Switch 有新版本，点进去直接到「关于」里的更新按钮
+    // 「设置」上的绿点说的是 Acorn 有新版本，点进去直接到「关于」里的更新按钮
     if (page === "settings" && hasUpdate) {
       openSettings("about");
       return;
@@ -1109,306 +793,6 @@ function App() {
     setLaunchDashboardOpen(true),
   );
 
-  const handleOpenWebsite = async (url: string) => {
-    try {
-      await settingsApi.openExternal(url);
-    } catch (error) {
-      const detail =
-        extractErrorMessage(error) ||
-        t("notifications.openLinkFailed", {
-          defaultValue: "链接打开失败",
-        });
-      toast.error(detail);
-    }
-  };
-
-  const handleEditProvider = async ({
-    provider,
-    originalId,
-    editorSave,
-  }: {
-    provider: Provider;
-    originalId?: string;
-    editorSave?: ProviderEditorSave;
-  }) => {
-    await updateProvider(provider, originalId, editorSave);
-  };
-
-  const handleConfirmAction = async () => {
-    if (!confirmAction) return;
-    const { provider, action } = confirmAction;
-
-    if (action === "remove") {
-      // Remove from live config only (for additive mode apps like OpenCode/OpenClaw)
-      // Does NOT delete from database - provider remains in the list
-      try {
-        await providersApi.removeFromLiveConfig(provider.id, activeApp);
-      } catch (error) {
-        const detail = extractErrorMessage(error);
-        const description =
-          (appHas(activeApp, "piFamily")
-            ? translatePiProviderMutationError(detail, t)
-            : activeApp === "kimi"
-              ? translateKimiProviderMutationError(detail, t)
-              : "") || detail;
-        // 默认模型可能在客户端里改过、页面还是旧的：失败了也重读，让「默认」和移除按钮跟上
-        void refreshAdditiveLiveState(queryClient, activeApp).catch(
-          () => undefined,
-        );
-        toast.error(t("notifications.removeFromConfigFailed"), {
-          description: description || t("common.unknown"),
-          closeButton: true,
-        });
-        return;
-      }
-      await refreshAdditiveLiveState(queryClient, activeApp);
-      await providersApi.updateTrayMenu().catch((error) => {
-        console.error(
-          "Failed to update tray menu after removing provider from config",
-          error,
-        );
-      });
-      toast.success(
-        appHas(activeApp, "piFamily")
-          ? t(`${activeApp}.provider.removed`, {
-              defaultValue: "已从 Pi 移除",
-            })
-          : t("notifications.removeFromConfigSuccess", {
-              defaultValue: "已从配置移除",
-            }),
-        { closeButton: true },
-      );
-    } else {
-      try {
-        await deleteProvider(provider.id);
-      } catch {
-        // useDeleteProviderMutation 的 onError 已经弹了错误 toast；确认框照样关掉
-      }
-    }
-    setConfirmAction(null);
-  };
-
-  const generateUniqueProviderCopyKey = (
-    originalKey: string,
-    existingKeys: string[],
-  ): string => {
-    const baseKey = `${originalKey}-copy`;
-
-    if (!existingKeys.includes(baseKey)) {
-      return baseKey;
-    }
-
-    let counter = 2;
-    while (existingKeys.includes(`${baseKey}-${counter}`)) {
-      counter++;
-    }
-    return `${baseKey}-${counter}`;
-  };
-
-  const handleDuplicateProvider = async (provider: Provider) => {
-    // CodeBuddy's provider key is the model id sent upstream and is locked in
-    // the editor, so a "-copy" key would be an unusable model. Cards hide the
-    // action; this guards any other caller.
-    if (activeApp === "codebuddy") return;
-    if (
-      activeApp === "opencode" &&
-      provider.category !== "omo" &&
-      provider.category !== "omo-slim"
-    ) {
-      // A copy gets a new ID, so it cannot inherit a built-in definition.
-      // Native V2 declarations name their package in `package`, not `npm`.
-      const isNative = isNativeOpencodeConfig(
-        JSON.stringify(provider.settingsConfig),
-        provider.meta?.opencodeConfigFormat,
-      );
-      if (
-        !hasOpencodeDefinition(
-          provider.settingsConfig,
-          isNative ? "package" : "npm",
-        )
-      ) {
-        toast.error(
-          t(
-            isNative
-              ? "opencode.duplicateRequiresNativeDefinition"
-              : "opencode.duplicateRequiresDefinition",
-          ),
-        );
-        return;
-      }
-    }
-
-    const { newSortIndex, updates: sortUpdates } = planDuplicateSortOrder(
-      provider,
-      providers,
-      i18n.language ?? "",
-    );
-
-    const duplicatedProvider: Omit<Provider, "id" | "createdAt"> & {
-      providerKey?: string;
-      addToLive?: boolean;
-    } = {
-      name: `${provider.name} copy`,
-      settingsConfig: deepClone(provider.settingsConfig),
-      websiteUrl: provider.websiteUrl,
-      category: provider.category,
-      sortIndex: newSortIndex, // 复制原 sortIndex + 1
-      meta: provider.meta ? deepClone(provider.meta) : undefined,
-      icon: provider.icon,
-      iconColor: provider.iconColor,
-    };
-
-    if (
-      activeApp === "opencode" ||
-      activeApp === "openclaw" ||
-      activeApp === "hermes" ||
-      activeApp === "zcode" ||
-      activeApp === "pi" ||
-      activeApp === "omp"
-    ) {
-      let liveProviderIds: string[] = [];
-      try {
-        liveProviderIds =
-          activeApp === "opencode"
-            ? await queryClient.ensureQueryData({
-                queryKey: ["opencodeLiveProviderIds"],
-                queryFn: () => providersApi.getOpenCodeLiveProviderIds(),
-              })
-            : activeApp === "openclaw"
-              ? await queryClient.ensureQueryData({
-                  queryKey: openclawKeys.liveProviderIds,
-                  queryFn: () => providersApi.getOpenClawLiveProviderIds(),
-                })
-              : activeApp === "hermes"
-                ? await queryClient.ensureQueryData({
-                    queryKey: hermesKeys.liveProviderIds,
-                    queryFn: () => providersApi.getHermesLiveProviderIds(),
-                  })
-                : activeApp === "zcode"
-                  ? await queryClient.ensureQueryData({
-                      queryKey: zcodeKeys.liveProviderIds,
-                      queryFn: () => providersApi.getZCodeLiveProviderIds(),
-                    })
-                  : (
-                      await queryClient.ensureQueryData({
-                        queryKey: [activeApp, "currentState"],
-                        queryFn: () =>
-                          piApi.getCurrentState(
-                            activeApp === "omp" ? "omp" : "pi",
-                          ),
-                      })
-                    ).enabledProviderIds;
-      } catch (error) {
-        console.error(
-          "[App] Failed to load live provider IDs for duplication",
-          error,
-        );
-        const errorMessage = extractErrorMessage(error);
-        toast.error(
-          t("provider.duplicateLiveIdsLoadFailed", {
-            defaultValue: "读取配置中的供应商标识失败，请先修复配置后再试",
-          }) + (errorMessage ? `: ${errorMessage}` : ""),
-        );
-        return;
-      }
-      const existingKeys = Array.from(
-        new Set([...Object.keys(providers), ...liveProviderIds]),
-      );
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        existingKeys,
-      );
-      duplicatedProvider.addToLive = false;
-    } else if (
-      activeApp === "mcode" ||
-      activeApp === "dsh" ||
-      activeApp === "kimi"
-    ) {
-      // The MCode list already includes its live custom nodes; the backend
-      // rejects a key that MCode itself owns.
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        Object.keys(providers),
-      );
-      if (activeApp === "kimi") {
-        const models = duplicatedProvider.settingsConfig.models ?? {};
-        duplicatedProvider.settingsConfig.models = Object.fromEntries(
-          Object.entries(models).map(([key, value]) => [
-            `${duplicatedProvider.providerKey}/${key.startsWith(`${provider.id}/`) ? key.slice(provider.id.length + 1) : key}`,
-            {
-              ...(value as Record<string, unknown>),
-              provider: duplicatedProvider.providerKey,
-            },
-          ]),
-        );
-        duplicatedProvider.addToLive = false;
-      }
-    } else if (activeApp === "workbuddy") {
-      // WorkBuddy model IDs are unique across models.json, so a copy that kept
-      // the same models would collide; keep it out of the file until edited.
-      duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-        provider.id,
-        Object.keys(providers),
-      );
-      duplicatedProvider.addToLive = false;
-    } else if (activeApp === "agy") {
-      // Copy the launch profile without switching the global agy login.
-      duplicatedProvider.addToLive = false;
-    } else if (activeApp === "copilot") {
-      // 自带模型卡的 id 就是 providers.json 里的供应商名，副本另起一个；官方卡仍用随机 id。
-      // 副本都先不写进 providers.json（官方卡本来就不写）
-      if (!isOfficialAccount(activeApp, provider)) {
-        // 后端要求供应商名不超过 64 个字符：给「-copy-N」留出位置再截断
-        const base =
-          normalizeCopilotProviderId(provider.id).slice(
-            0,
-            COPILOT_PROVIDER_ID_MAX - "-copy-999".length,
-          ) || "copilot";
-        duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
-          base,
-          Object.keys(providers),
-        );
-      }
-      duplicatedProvider.addToLive = false;
-    }
-
-    if (sortUpdates.length > 0) {
-      try {
-        await providersApi.updateSortOrder(sortUpdates, activeApp);
-      } catch (error) {
-        console.error("[App] Failed to update sort order", error);
-        toast.error(
-          t("provider.sortUpdateFailed", {
-            defaultValue: "排序更新失败",
-          }),
-        );
-        return; // 如果排序更新失败，不继续添加
-      }
-    }
-
-    await addProvider(duplicatedProvider);
-  };
-
-  const confirmActionMessage = useMemo(() => {
-    if (!confirmAction) return "";
-
-    const message =
-      confirmAction.action === "remove"
-        ? t("confirm.removeProviderMessage", {
-            name: confirmAction.provider.name,
-          })
-        : t("confirm.deleteProviderMessage", {
-            name: confirmAction.provider.name,
-          });
-    const isPiGlobalDefault =
-      activeApp === "pi" &&
-      piCurrentState?.defaultProviderId === confirmAction.provider.id;
-
-    return isPiGlobalDefault
-      ? `${message}\n\n${t("confirm.piDefaultProviderWarning")}`
-      : message;
-  }, [activeApp, confirmAction, piCurrentState?.defaultProviderId, t]);
-
   const handleImportSuccess = async () => {
     try {
       await queryClient.invalidateQueries({
@@ -1421,7 +805,6 @@ function App() {
       });
     } catch (error) {
       console.error("[App] Failed to refresh providers after import", error);
-      await refetch();
     }
     try {
       await providersApi.updateTrayMenu();
@@ -1520,19 +903,8 @@ function App() {
       variant="app"
       icon={<AppGlyph app={activeApp} size={20} badgeClassName="bg-app" />}
       title={APP_DISPLAY_NAME[activeApp]}
-      truncateTitle={currentView === "providers" && Boolean(modeAppId)}
-      titleExtra={
-        currentView === "providers" && modeAppId ? (
-          <div
-            ref={setConnectionStatusSlot}
-            className="ms-2 flex min-w-0 max-w-[280px] items-center"
-          />
-        ) : undefined
-      }
       subtitle={
-        activeApp === "openclaw" ||
-        activeApp === "hermes" ||
-        (currentView === "providers" && modeAppId)
+        activeApp === "openclaw" || activeApp === "hermes"
           ? undefined
           : appPageName
       }
@@ -1543,7 +915,7 @@ function App() {
             activeApp !== "dsh" &&
             activeApp !== "kimi" &&
             activeApp !== "workbuddy" &&
-            !isQoder &&
+            activeApp !== "qoder" &&
             (settingsData?.showProfileSwitcher ?? false) && (
               <ProfileSwitcher activeApp={activeApp} />
             )}
@@ -1555,36 +927,6 @@ function App() {
             >
               {t("appPage.webUi")}
               <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
-          )}
-          {currentView === "providers" &&
-            (settingsData?.showProviderSearch ?? true) && (
-              <HoverTip
-                content={t("provider.searchButtonTip", {
-                  shortcut: isMac() ? "⌘F" : "Ctrl+F",
-                })}
-              >
-                <Button
-                  variant="quiet"
-                  size="icon-compact"
-                  className="h-8 w-8"
-                  aria-label={t("provider.searchAriaLabel")}
-                  aria-pressed={providerSearchOpen}
-                  onClick={() => setProviderSearchOpen((open) => !open)}
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-              </HoverTip>
-            )}
-          {currentView === "providers" && (
-            <Button
-              variant="solid"
-              size="regular"
-              data-tour="add-provider"
-              onClick={() => openAddProvider(currentModeView)}
-            >
-              <Plus className="h-4 w-4" />
-              {t("provider.addProvider")}
             </Button>
           )}
           {currentView === "hermesMemory" && (
@@ -1637,107 +979,16 @@ function App() {
     return null;
   };
 
-  const listCallbacks = {
-    onEdit: (provider: Provider) =>
-      editProviderStore.open(provider, currentModeView),
-    onDelete: (provider: Provider) =>
-      setConfirmAction({ provider, action: "delete" }),
-    onDuplicate: handleDuplicateProvider,
-    onConfigureUsage: openUsageScriptModal,
-    onOpenWebsite: handleOpenWebsite,
-    onOpenTerminal:
-      activeApp === "claude" ||
-      activeApp === "codex" ||
-      activeApp === "agy" ||
-      activeApp === "grokbuild" ||
-      activeApp === "copilot"
-        ? setTerminalProvider
-        : undefined,
-    onCreate: () => openAddProvider(currentModeView),
-    searchOpen: providerSearchOpen,
-    onSearchOpenChange: setProviderSearchOpen,
-  };
-
-  const renderProviderList = () => {
-    if (modeAppId) {
-      const startupFailure = startupFailures.find(
-        (failure) => failure.appType === modeAppId,
-      );
-      return (
-        <SwitchModePanel
-          key={modeAppId}
-          app={modeAppId}
-          statusSlot={connectionStatusSlot}
-          providers={providers}
-          currentProviderId={currentProviderId}
-          isLoading={isLoading}
-          scrollRef={providerScrollContainerRef}
-          onSwitch={switchProvider}
-          onOpenRoutingSettings={() => openSettings("routing")}
-          needsRouteRequest={
-            trayNeedsRoute?.app === modeAppId ? trayNeedsRoute : undefined
-          }
-          onNeedsRouteHandled={() => setTrayNeedsRoute(null)}
-          onViewChange={handleProviderModeViewChange}
-          startupFailure={startupFailure}
-          onDismissStartupFailure={() =>
-            setStartupFailures((list) =>
-              list.filter((failure) => failure.appType !== modeAppId),
-            )
-          }
-          {...listCallbacks}
-        />
-      );
-    }
-
-    return (
-      <div
-        ref={providerScrollContainerRef}
-        id="main-content"
-        className="min-h-0 flex-1 overflow-y-auto scroll-stable overflow-x-hidden px-6 pb-12 pt-4"
-      >
-        <div className="space-y-4">
-          <ProviderList
-            {...listCallbacks}
-            providers={providers}
-            currentProviderId={currentProviderId}
-            appId={activeApp}
-            isLoading={isLoading}
-            onSwitch={(provider) =>
-              void (appHas(activeApp, "piFamily")
-                ? handleEnablePiProvider(provider, activeApp)
-                : activeApp === "kimi" ||
-                    activeApp === "copilot" ||
-                    activeApp === "qoder"
-                  ? handleAddNativeProvider(provider, activeApp)
-                  : switchProvider(provider))
-            }
-            onRemoveFromConfig={
-              appHas(activeApp, "additive")
-                ? (provider) => setConfirmAction({ provider, action: "remove" })
-                : undefined
-            }
-            onDisableOmo={
-              activeApp === "opencode" ? handleDisableOmo : undefined
-            }
-            onDisableOmoSlim={
-              activeApp === "opencode" ? handleDisableOmoSlim : undefined
-            }
-            onSetAsDefault={
-              activeApp === "openclaw" ||
-              activeApp === "opencode" ||
-              activeApp === "qoder"
-                ? (provider, modelId) =>
-                    void setAsDefaultModel(provider, modelId)
-                : activeApp === "hermes" || activeApp === "kimi"
-                  ? (provider) => void switchProvider(provider)
-                  : undefined
-            }
-          />
-        </div>
-      </div>
-    );
-  };
+  // 工具页主内容：Oak 登录与“选择/新建密钥 → 选模型 → 写入配置”面板
+  const renderProviderList = () => (
+    <div
+      ref={providerScrollContainerRef}
+      id="main-content"
+      className="min-h-0 flex-1 overflow-y-auto scroll-stable overflow-x-hidden px-6 pb-12 pt-4"
+    >
+      <OakToolView appId={activeApp} />
+    </div>
+  );
 
   const renderAppPage = () => {
     const body = (() => {
@@ -1987,61 +1238,6 @@ function App() {
         </main>
       </div>
 
-      <Suspense fallback={null}>
-        {(isAddOpen || hasOpenedAdd) && (
-          <AddProviderDialog
-            open={isAddOpen}
-            onOpenChange={setIsAddOpen}
-            appId={activeApp}
-            onSubmit={addProvider}
-            modeView={formModeView}
-          />
-        )}
-
-        <EditProviderHost
-          store={editProviderStore}
-          appId={activeApp}
-          onSubmit={handleEditProvider}
-          isProxyTakeover={isCurrentAppTakeoverActive}
-          currentProviderId={currentProviderId}
-        />
-
-        {effectiveUsageProvider && (
-          <UsageScriptModal
-            key={`${activeApp}:${effectiveUsageProvider.id}:${usageModalSession}`}
-            provider={effectiveUsageProvider}
-            appId={activeApp}
-            isOpen={Boolean(usageProvider)}
-            onClose={() => setUsageProvider(null)}
-            onSave={(script) => {
-              if (usageProvider) {
-                void saveUsageScript(usageProvider, script);
-              }
-            }}
-          />
-        )}
-      </Suspense>
-
-      <OpenTerminalDialog
-        provider={terminalProvider}
-        appId={activeApp}
-        onClose={() => setTerminalProvider(null)}
-      />
-
-      <ConfirmDialog
-        isOpen={Boolean(confirmAction)}
-        title={
-          confirmAction?.action === "remove"
-            ? t("confirm.removeProvider")
-            : t("confirm.deleteProvider")
-        }
-        message={confirmActionMessage}
-        // 「移除」只是从应用配置里拿掉、CC Switch 里还留着，可以再加回去，不用红色
-        variant={confirmAction?.action === "remove" ? "info" : "destructive"}
-        onConfirm={() => void handleConfirmAction()}
-        onCancel={() => setConfirmAction(null)}
-      />
-
       <ConfirmDialog
         isOpen={pendingLeave !== null}
         title={t("common.unsavedLeaveTitle")}
@@ -2084,11 +1280,9 @@ function App() {
       <FirstRunNoticeDialog
         onBeforeOpen={() => {
           // 教程要圈的元素都在供应商页上：从设置 → 关于重新打开时先回到这一页
-          closeProviderPanels();
           setCurrentView("providers");
         }}
         onNavigatePage={(page) => {
-          closeProviderPanels();
           if (page === "usage") setUsageAppFilter("all");
           setCurrentView(page);
         }}

@@ -73,7 +73,7 @@ const MODEL_FETCH_API_FORMATS: Partial<Record<Protocol, string>> = {
   anthropic: "anthropic-messages",
 };
 // 供应商 ID 是 settings.json 里 providers 的键：Qoder 认字母、数字、点、下划线和连字符；
-// 官方账号卡的 ID 前缀留给 CC Switch 用
+// 官方账号卡的 ID 前缀留给 Acorn 用
 const RESERVED_IDS = new Set(["qoder", "constructor", "prototype"]);
 const OFFICIAL_ID_PREFIX = "qoder-official-";
 const isValidKey = (key: string) =>

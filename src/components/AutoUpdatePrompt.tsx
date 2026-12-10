@@ -22,7 +22,7 @@ function readDismissed(): string | null {
 
 /**
  * 自动更新在后台下好新版本后，主界面内容区右下角的安装提示。
- * 装不装由用户点：CC Switch 一重启，经本地路由的请求会被切断。
+ * 装不装由用户点：Acorn 一重启，经本地路由的请求会被切断。
  */
 export function AutoUpdatePrompt() {
   const { t } = useTranslation();

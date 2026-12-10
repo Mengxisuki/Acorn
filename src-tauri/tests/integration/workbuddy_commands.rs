@@ -1,6 +1,4 @@
-use cc_switch_lib::{
-    AppType, McpServer, McpService, Prompt, PromptService, Provider, ProviderService,
-};
+use acorn_lib::{AppType, McpServer, McpService, Prompt, PromptService, Provider, ProviderService};
 use serde_json::{json, Value};
 use std::fs;
 
@@ -32,7 +30,7 @@ fn workbuddy_providers_are_written_to_models_json_and_removed_cleanly() {
     let state = create_test_state().unwrap();
     let dir = ensure_test_home().join(".workbuddy");
     fs::create_dir_all(&dir).unwrap();
-    // WorkBuddy's own entries (no CC Switch marker) and the allow-list must survive.
+    // WorkBuddy's own entries (no Acorn marker) and the allow-list must survive.
     fs::write(
         dir.join("models.json"),
         r#"{"models":[{"id":"mine","url":"https://x.test/v1/chat/completions"}],"availableModels":["mine"]}"#,

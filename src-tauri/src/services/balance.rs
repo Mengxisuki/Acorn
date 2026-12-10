@@ -369,7 +369,7 @@ fn parse_novita_balance(body: &serde_json::Value) -> UsageResult {
 // Response: { code: true, message, data: { unlimited_quota, total_available, total_used,
 //   total_granted, user_quota?: { total_available, total_used } } }
 // - user_quota 是 Key 所属账户的钱包，只有在 88API 控制台给这个 Key 打开
-//   「允许查询用户额度」后才返回（88API 的「填入 CC Switch」默认会打开）
+//   「允许查询用户额度」后才返回（88API 的「填入 Acorn」默认会打开）
 // - 其余字段是 Key 自己的额度，只有设了上限（unlimited_quota=false）才有意义
 // 额度单位：500000 = ¥1，站点按人民币结算。
 

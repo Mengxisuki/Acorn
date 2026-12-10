@@ -1,5 +1,5 @@
 //! Qoder CLI 的国际版和国内版是同一个应用：数据目录、账号、会话互相独立，
-//! CC Switch 按设备设置 `qoderEdition` 选当前管理的那一个。
+//! Acorn 按设备设置 `qoderEdition` 选当前管理的那一个。
 pub use crate::settings::QoderEdition;
 use crate::{
     config::{atomic_write_private, get_home_dir},
@@ -120,7 +120,7 @@ pub(crate) fn write_settings(
 }
 
 /// Qoder can disable a skill in settings even when its directory exists.
-/// Clear only this skill's user-level disable markers when CC Switch enables it,
+/// Clear only this skill's user-level disable markers when Acorn enables it,
 /// and roll settings back if the directory/database update fails.
 pub(crate) fn enable_skill_and_commit<T>(
     edition: QoderEdition,

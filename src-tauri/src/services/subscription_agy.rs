@@ -1,7 +1,7 @@
 //! Antigravity CLI 官方登录的剩余额度：问 agy 自己的 `/usage` 命令
 //! （`agy -p /usage --output-format json`），这条命令不调模型、不新建会话，启动 agy 要七八秒。
 //!
-//! 这是唯一的查询方式：CC Switch 不拿 agy 的令牌、也不冒充 agy 的客户端标识去问 Google，
+//! 这是唯一的查询方式：Acorn 不拿 agy 的令牌、也不冒充 agy 的客户端标识去问 Google，
 //! 所以只能查 agy 现在登着的那个号（别的号显示切走前最后一次查到的，见 `agy_account`）。
 
 use std::process::{Output, Stdio};

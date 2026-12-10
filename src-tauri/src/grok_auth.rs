@@ -10,9 +10,9 @@
 //! 只动这一条，文件里的其他条目（旧版 session 登录等）原样保留。
 //!
 //! **登录暂存。**第一次用托管账号覆盖 Grok CLI 自己的登录时，记下原来是谁
-//! （`~/.cc-switch/grok-login-stash.json`，0600，不同步；不存令牌，那个号已经收进授权
+//! （`~/.acorn/grok-login-stash.json`，0600，不同步；不存令牌，那个号已经收进授权
 //! 中心）。切回「跟随 Grok CLI 登录」的官方卡时按它还原，原来没登录就删掉这一条；还原后
-//! 删掉暂存。授权中心删掉一个号、而 live 里是 CC Switch 替它写的登录时，也按暂存还原。
+//! 删掉暂存。授权中心删掉一个号、而 live 里是 Acorn 替它写的登录时，也按暂存还原。
 
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,7 @@ use serde_json::{Map, Value};
 use crate::live::patch::json::{self, JsonStyle};
 use crate::live::patch::{LivePatch, LiveWriteError};
 
-/// 登录暂存文件名（在 CC Switch 的设备目录 `~/.cc-switch` 下）
+/// 登录暂存文件名（在 Acorn 的设备目录 `~/.acorn` 下）
 pub(crate) const STASH_FILENAME: &str = "grok-login-stash.json";
 
 /// 写进暂存的条目里不留令牌：还原时从授权中心取新的
@@ -219,7 +219,7 @@ pub(crate) fn read_live_entry(
         .cloned())
 }
 
-/// 第一次被 CC Switch 覆盖前，Grok CLI 自己的登录是谁
+/// 第一次被 Acorn 覆盖前，Grok CLI 自己的登录是谁
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct GrokLoginStash {
     #[serde(default)]

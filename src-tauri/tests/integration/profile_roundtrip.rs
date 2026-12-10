@@ -6,7 +6,7 @@ use std::fs;
 
 use serde_json::json;
 
-use cc_switch_lib::{
+use acorn_lib::{
     AppType, InstalledSkill, McpServer, McpService, ProfilePayload, ProfileScope, ProfileService,
     Prompt, PromptService, Provider, ProviderService, SkillApps, SkillService, NO_ACTIVE_PROMPT,
 };
@@ -402,7 +402,7 @@ fn profile_apply_reports_dangling_references_and_continues() {
         "skills": { "claude": ["ghost-skill"] },
         "prompts": { "claude": "ghost-prompt" }
     });
-    let profile = cc_switch_lib::Profile {
+    let profile = acorn_lib::Profile {
         id: "dangling-test".to_string(),
         name: "Dangling".to_string(),
         payload: payload.to_string(),
@@ -714,7 +714,7 @@ fn profile_switch_in_routing_mode_changes_the_route_only() {
     // 初始状态：custom1 + 路由模式
     ProviderService::switch(&state, AppType::Claude, "custom1").expect("switch to custom1");
     let rt = tokio::runtime::Runtime::new().expect("create tokio runtime");
-    rt.block_on(cc_switch_lib::mode::controller::enter(
+    rt.block_on(acorn_lib::mode::controller::enter(
         &state,
         &AppType::Claude,
         false,
@@ -746,17 +746,17 @@ fn profile_switch_in_routing_mode_changes_the_route_only() {
         "switching project should not warn: {warnings:?}"
     );
 
-    assert!(cc_switch_lib::mode::current::is_proxy(&AppType::Claude));
+    assert!(acorn_lib::mode::current::is_proxy(&AppType::Claude));
     let (proxy_enabled_after, _) = state.db.get_proxy_flags_sync(&AppType::Claude);
     assert!(
         proxy_enabled_after,
         "routing mode is mirrored for old versions"
     );
     assert_eq!(
-        cc_switch_lib::mode::current::provider_for(
+        acorn_lib::mode::current::provider_for(
             &state.db,
             &AppType::Claude,
-            cc_switch_lib::mode::current::Purpose::InUse,
+            acorn_lib::mode::current::Purpose::InUse,
         )
         .expect("in-use provider")
         .as_deref(),
@@ -764,10 +764,10 @@ fn profile_switch_in_routing_mode_changes_the_route_only() {
         "the proxy should route to custom2"
     );
     assert_eq!(
-        cc_switch_lib::mode::current::provider_for(
+        acorn_lib::mode::current::provider_for(
             &state.db,
             &AppType::Claude,
-            cc_switch_lib::mode::current::Purpose::Direct,
+            acorn_lib::mode::current::Purpose::Direct,
         )
         .expect("direct provider")
         .as_deref(),
@@ -793,10 +793,10 @@ fn profile_switch_in_routing_mode_changes_the_route_only() {
         .expect("apply custom1 project");
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(
-        cc_switch_lib::mode::current::provider_for(
+        acorn_lib::mode::current::provider_for(
             &state.db,
             &AppType::Claude,
-            cc_switch_lib::mode::current::Purpose::InUse,
+            acorn_lib::mode::current::Purpose::InUse,
         )
         .expect("in-use provider")
         .as_deref(),
@@ -819,11 +819,8 @@ fn profile_switch_in_routing_mode_changes_the_route_only() {
     assert!(base_url(&settings_path)
         .expect("proxy base url")
         .starts_with("http://127.0.0.1:"));
-    rt.block_on(cc_switch_lib::mode::controller::exit(
-        &state,
-        &AppType::Claude,
-    ))
-    .expect("exit routing mode");
+    rt.block_on(acorn_lib::mode::controller::exit(&state, &AppType::Claude))
+        .expect("exit routing mode");
     assert_eq!(
         base_url(&settings_path).as_deref(),
         Some("https://api.test"),

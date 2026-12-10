@@ -234,9 +234,9 @@ impl Database {
 
     /// 初始化数据库连接并创建表
     ///
-    /// 数据库文件位于 `~/.cc-switch/cc-switch.db`
+    /// 数据库文件位于 `~/.acorn/acorn.db`
     pub fn init() -> Result<Self, AppError> {
-        let db_path = get_app_config_dir().join("cc-switch.db");
+        let db_path = get_app_config_dir().join("acorn.db");
         let db_exists = db_path.exists();
 
         // 确保父目录存在
@@ -477,7 +477,7 @@ mod permission_tests {
     fn database_init_restricts_db_file_to_0600_on_unix() {
         let _home = TempUserHome::new();
         let _db = Database::init().expect("Database::init");
-        let db_path = crate::config::get_app_config_dir().join("cc-switch.db");
+        let db_path = crate::config::get_app_config_dir().join("acorn.db");
         let mode = std::fs::metadata(&db_path)
             .expect("db metadata")
             .permissions()
@@ -485,7 +485,7 @@ mod permission_tests {
             & 0o777;
         assert_eq!(
             mode, 0o600,
-            "cc-switch.db contains credentials and must be 0600 on Unix, got {mode:o}"
+            "acorn.db contains credentials and must be 0600 on Unix, got {mode:o}"
         );
     }
 }

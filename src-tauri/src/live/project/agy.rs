@@ -48,7 +48,7 @@ pub const PROXY_PREFIX: &str = "/agy";
 pub const EFFORT_LEVELS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 const GENAI_EFFORT_LEVELS: [&str; 4] = ["low", "medium", "high", "xhigh"];
 
-/// 变体模型 ID 里档位前的标记：`<模型>@effort-<档位>`。`@` 段是 CC Switch 保留的，不会和中转
+/// 变体模型 ID 里档位前的标记：`<模型>@effort-<档位>`。`@` 段是 Acorn 保留的，不会和中转
 /// 自己认的 `-high` 后缀真名冲突；genai 路径里 `:` 后面是方法名，所以不用 `:`。结尾必须是
 /// `-<档位>`：agy CLI 的 `/effort` 只把这样的 ID 归成一组（实测 1.5.25，不看显示名）。
 const EFFORT_MARKER: &str = "@effort-";
@@ -430,7 +430,7 @@ pub fn split_effort_label(name: &str) -> (&str, &str) {
 }
 
 /// 拆开变体模型 ID：`deepseek-v4@effort-high` → (`deepseek-v4`, `high`)。v4.0.46～v4.0.49 发布的
-/// 是 `deepseek-v4@high`，没重启的桌面版和旧会话日志里还有，照样认。不是 CC Switch 档位的 `@` 段
+/// 是 `deepseek-v4@high`，没重启的桌面版和旧会话日志里还有，照样认。不是 Acorn 档位的 `@` 段
 /// 原样保留，比如 Vertex 的 `claude-sonnet-4@20250514`。
 pub fn split_effort_marker(model: &str) -> Option<(&str, &'static str)> {
     let (base, level) = model

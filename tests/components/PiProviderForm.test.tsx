@@ -446,7 +446,7 @@ describe("PiProviderForm", () => {
       baseUrl: "https://api.example.com/v1",
       headers: {
         "HTTP-Referer": "https://cc-switch.example",
-        "X-Title": "CC Switch",
+        "X-Title": "Acorn",
       },
       models: [completeModel("model-a", "Model A")],
     };
@@ -475,7 +475,7 @@ describe("PiProviderForm", () => {
       screen
         .getAllByLabelText("Value")
         .map((element) => element.getAttribute("value")),
-    ).toEqual(["https://cc-switch.example", "CC Switch"]);
+    ).toEqual(["https://cc-switch.example", "Acorn"]);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Save existing headers" }),

@@ -1,4 +1,4 @@
-use cc_switch_lib::{
+use acorn_lib::{
     AppType, McpApps, McpServer, McpService, Prompt, PromptService, Provider, ProviderService,
 };
 use serde_json::{json, Value};
@@ -284,7 +284,7 @@ fn codebuddy_mcp_writes_the_file_codebuddy_reads_and_round_trips() {
     reset_test_fs();
     let home = CodebuddyHome::new();
     let state = create_test_state().unwrap();
-    // Only the deprecated file exists: CodeBuddy reads it, so CC Switch must write it
+    // Only the deprecated file exists: CodeBuddy reads it, so Acorn must write it
     // instead of creating a .mcp.json that would shadow the user's servers.
     let legacy = home.directory.path().join("mcp.json");
     fs::write(

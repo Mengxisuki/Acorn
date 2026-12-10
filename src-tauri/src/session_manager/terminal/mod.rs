@@ -180,7 +180,7 @@ pub(crate) fn open_oxideterm_tab(argv: &[&str], cwd: Option<&str>) -> Result<(),
 
 #[cfg(target_os = "macos")]
 fn build_oxideterm_args(argv: &[&str], cwd: Option<&str>, home: &std::path::Path) -> Vec<String> {
-    // 不给目录时它用调用方的当前目录，从访达启动的 CC Switch 是 `/`，所以改用主目录。
+    // 不给目录时它用调用方的当前目录，从访达启动的 Acorn 是 `/`，所以改用主目录。
     let cwd = cwd
         .filter(|value| !value.trim().is_empty())
         .map(str::to_string)
@@ -597,7 +597,7 @@ mod tests {
                 "claude --resume abc-123",
             ]
         );
-        // 没有目录时落到主目录，不用 CC Switch 自己的当前目录。
+        // 没有目录时落到主目录，不用 Acorn 自己的当前目录。
         assert_eq!(build_oxideterm_args(&argv, None, home)[2], "/Users/me");
         assert_eq!(build_oxideterm_args(&argv, Some(" "), home)[2], "/Users/me");
     }

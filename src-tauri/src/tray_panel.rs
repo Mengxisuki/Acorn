@@ -443,7 +443,7 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let transparent = !cfg!(target_os = "linux");
     let window =
         WebviewWindowBuilder::new(app, PANEL_LABEL, WebviewUrl::App("tray-panel.html".into()))
-            .title("CC Switch")
+            .title("Acorn")
             .inner_size(MAIN_WIDTH, 420.0)
             .resizable(false)
             .maximizable(false)

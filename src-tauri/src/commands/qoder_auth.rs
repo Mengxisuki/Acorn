@@ -273,7 +273,7 @@ pub async fn use_qoder_account(
         } else {
             // A native refresh may rotate the token. Keep its only durable copy
             // instead of replacing it with a credential that can no longer renew.
-            return Err(format!("Qoder switched accounts, but CC Switch could not save the refreshed login ({error}). The previous account is still saved in the account list"));
+            return Err(format!("Qoder switched accounts, but Acorn could not save the refreshed login ({error}). The previous account is still saved in the account list"));
         }
         return Err(error);
     }
@@ -292,7 +292,7 @@ pub async fn delete_qoder_account(
     account_status(app).await?;
     let root = qoder_accounts::absolute_root(app)?;
     let scope = qoder_accounts::scope(app, &root);
-    // 只删 CC Switch 自己的副本，不替 Qoder 登出：删掉正在用的号后，它在 Qoder 里照常登着，
+    // 只删 Acorn 自己的副本，不替 Qoder 登出：删掉正在用的号后，它在 Qoder 里照常登着，
     // 列表里显示为没收录的登录
     let mut store = AccountStore::load()?;
     store.remove(&scope, &account_id)?;

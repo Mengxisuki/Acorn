@@ -46,7 +46,7 @@ static BATCHES: LazyLock<std::sync::Mutex<HashMap<String, AbortHandle>>> =
 pub enum ConnectivityStatus {
     Connected,
     /// The endpoint answered 401: reachable, but it wants the client's own
-    /// (often OAuth) sign-in, which CC Switch neither has nor reads.
+    /// (often OAuth) sign-in, which Acorn neither has nor reads.
     AuthRequired,
     Failed,
 }

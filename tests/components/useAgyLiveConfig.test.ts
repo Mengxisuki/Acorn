@@ -6,7 +6,7 @@ import {
 } from "@/components/providers/forms/hooks/useAgyLiveConfig";
 
 describe("Antigravity editor config.json", () => {
-  it("swaps in only the keys CC Switch owns and keeps their position", () => {
+  it("swaps in only the keys Acorn owns and keeps their position", () => {
     const text = JSON.stringify({
       plugins: { a: true },
       gateway: { url: "https://old.example" },

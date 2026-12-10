@@ -1,7 +1,7 @@
 {
-  "name": "cc-switch",
+  "name": "acorn",
   "version": "4.0.51",
-  "description": "All-in-One Assistant for Claude Code, Codex & Gemini CLI",
+  "description": "Acorn: configure AI coding tools with your Oak account",
   "type": "module",
   "scripts": {
     "dev": "pnpm tauri dev",

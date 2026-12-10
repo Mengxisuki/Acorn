@@ -1,6 +1,6 @@
-//! Antigravity CLI 的官方账号：在 CC Switch 里加号、切号。
+//! Antigravity CLI 的官方账号：在 Acorn 里加号、切号。
 //!
-//! agy 只有一份全局登录，存在系统钥匙串里（见 `keychain`）。CC Switch 自己存每个账号的整份
+//! agy 只有一份全局登录，存在系统钥匙串里（见 `keychain`）。Acorn 自己存每个账号的整份
 //! 登录数据（`agy_accounts.json`，0600，不随云同步），切换就是把目标账号那份写进钥匙串，
 //! agy 下次启动就是这个号。账号按 id_token 的 `sub` 区分（邮箱可能相同前缀，名字可改）；
 //! agy 1.5 起钥匙串里没有 id_token，按 refresh token / 邮箱对回已收录的号（见 `read_live`）。
@@ -12,7 +12,7 @@
 //! - 查看状态、查额度只刷新已收录的号：钥匙串里没收录过的登录不自动收进账号表（不会
 //!   自己冒出来，与其他应用默认不读取一致），由用户在授权中心点「收录当前账号」显式
 //!   收进来（`import_current`）。
-//! - 从 CC Switch 删账号只删自己的副本，永远不动钥匙串（不替 agy 登出）。
+//! - 从 Acorn 删账号只删自己的副本，永远不动钥匙串（不替 agy 登出）。
 //! - 不自动换号：额度用完、请求出错都不切，切换只由用户触发。
 //! - 不发任何网络请求，不用 agy 的身份：不用 agy 的 OAuth 客户端登录或续期，也不拿 agy 的令牌
 //!   去问 Google。加号是在 agy 里登录（`start_login` 打开终端运行 agy，钥匙串变了就收录）；
@@ -96,7 +96,7 @@ struct StoreFile {
     version: u32,
     #[serde(default)]
     accounts: BTreeMap<String, AccountData>,
-    /// 用户在 CC Switch 里删掉、但 agy 还登着的号：查看状态时不再自动收回来。
+    /// 用户在 Acorn 里删掉、但 agy 还登着的号：查看状态时不再自动收回来。
     /// 切走它时照样收录（切换绝不弄丢登录），收录后就从这里去掉。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     dismissed: Vec<String>,
@@ -731,7 +731,7 @@ impl AgyAccountManager {
         true
     }
 
-    /// 退出 CC Switch 前调用：「添加账号」还没登完时钥匙串是被临时清空的，写回原登录的记录只在
+    /// 退出 Acorn 前调用：「添加账号」还没登完时钥匙串是被临时清空的，写回原登录的记录只在
     /// 内存里，这里按取消处理（钥匙串仍为空才写回），免得退出后 agy 和桌面版变成未登录。
     pub async fn abandon_pending_logins(&self) {
         let _transition = self.login_transition.lock().await;
@@ -921,7 +921,7 @@ impl AgyAccountManager {
         ))
     }
 
-    /// 只删 CC Switch 里的副本。删的是 agy 正登着的号时记下来，免得查看状态时又被收回来。
+    /// 只删 Acorn 里的副本。删的是 agy 正登着的号时记下来，免得查看状态时又被收回来。
     pub async fn remove(&self, account_id: &str) -> Result<(), AppError> {
         let mut store = self.store.lock().await;
         let Some(removed) = store.accounts.remove(account_id) else {
@@ -958,7 +958,7 @@ impl AgyAccountManager {
     // ---------- 额度 ----------
 
     /// agy 现在登着哪个已收录的号。只刷新已收录的号，不自动收录没见过的登录（不认识的
-    /// 号不会自己冒出来）。没登录、读不到、格式不认识、没收录、或用户在 CC Switch 里
+    /// 号不会自己冒出来）。没登录、读不到、格式不认识、没收录、或用户在 Acorn 里
     /// 删过这个号时为 `None`。
     pub async fn current_account_id(&self) -> Option<String> {
         if !keychain::supported() {
@@ -1313,7 +1313,7 @@ fn live_email(credential: &Value) -> Option<String> {
 }
 
 /// 这份登录对应哪个已收录（或已删但仍在钥匙串里）的号：同一个 refresh token 优先，
-/// 其次邮箱相同（在 agy 里重新登录过同一个号，或刚在 CC Switch 里删掉的号）。
+/// 其次邮箱相同（在 agy 里重新登录过同一个号，或刚在 Acorn 里删掉的号）。
 fn match_stored(store: &StoreFile, credential: &Value) -> Option<identity::IdentityClaims> {
     let refresh_token = refresh_token_of(credential)?;
     let email = live_email(credential);
@@ -1401,7 +1401,7 @@ fn unrecognized_format() -> AppError {
     AppError::localized(
         "agy.account.unrecognized",
         "Antigravity 的登录格式认不出，已原样暂存，没有改动它",
-        "Antigravity's sign-in is in a format CC Switch does not recognize. It was backed up as-is and left untouched.",
+        "Antigravity's sign-in is in a format Acorn does not recognize. It was backed up as-is and left untouched.",
     )
 }
 

@@ -20,21 +20,21 @@
     <string>tr</string>
   </array>
 
-  <!-- 注册 ccswitch:// 自定义 URL 协议，用于深链接导入 -->
+  <!-- 注册 acorn:// 自定义 URL 协议，用于深链接导入（与 tauri.conf.json 的 deep-link 配置一致） -->
   <key>CFBundleURLTypes</key>
   <array>
     <dict>
       <key>CFBundleURLName</key>
-      <string>CC Switch Deep Link</string>
+      <string>Acorn Deep Link</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>ccswitch</string>
+        <string>acorn</string>
       </array>
     </dict>
   </array>
 
   <!-- macOS local-network privacy prompt for LAN API endpoints -->
   <key>NSLocalNetworkUsageDescription</key>
-  <string>CC Switch needs access to your local network to connect to local API endpoints.</string>
+  <string>Acorn needs access to your local network to connect to local API endpoints.</string>
 </dict>
 </plist>

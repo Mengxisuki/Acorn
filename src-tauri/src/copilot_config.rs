@@ -608,7 +608,7 @@ fn validate_system_message(message: &Map<String, Value>, model: &str) -> Result<
 /// `128000.0` 都认）。这些违反了 Copilot 会整个起不来，所以对整份文档都查。
 ///
 /// 未知字段 Copilot 运行时并不拒绝（实测），别人（Copilot 自己、用户、更新版本的 Copilot）
-/// 写的条目里有我们不认识的字段不能挡住写入；只对 `own`（CC Switch 这张卡）的条目查，
+/// 写的条目里有我们不认识的字段不能挡住写入；只对 `own`（Acorn 这张卡）的条目查，
 /// 免得把拼错的字段写进去。
 pub(crate) fn validate_document(document: &Value, own: Option<&str>) -> Result<(), AppError> {
     let obj = document.as_object().ok_or_else(|| {
@@ -1131,7 +1131,7 @@ fn transact<T>(
                 restore.discard();
             }
             log::warn!(
-                "{} changed after CC Switch wrote it; not rolling back",
+                "{} changed after Acorn wrote it; not rolling back",
                 path.display()
             );
             return Ok(());
@@ -1631,7 +1631,7 @@ mod tests {
         let error = transact(
             &path,
             |before| {
-                // 模拟 Copilot 在 CC Switch 读完之后写了文件
+                // 模拟 Copilot 在 Acorn 读完之后写了文件
                 write(&path, &changed);
                 apply_provider(before, "deepseek", Some(&card()), true).map(Some)
             },

@@ -2,11 +2,11 @@
 //!
 //! ZCode 的 MCP 配置使用标准的 `type: "stdio"` 格式（与 Claude Code 一致）。
 //! 连接字段可直接透传，但 ZCode 把启用状态放在服务器条目的 `enabled` 字段，
-//! 而 CC Switch 使用 `apps.zcode`，因此边界处要统一这一个字段。
+//! 而 Acorn 使用 `apps.zcode`，因此边界处要统一这一个字段。
 //!
 //! 与 OpenCode 的差异：OpenCode 把 MCP 和 provider 放在同一个 `opencode.json`，
 //! 且使用非标准的 `local`/`remote` 类型；ZCode 把 MCP 单独放在 `cli/config.json`，
-//! 且使用标准 stdio/sse/http 类型，与 CC Switch 统一格式一致。
+//! 且使用标准 stdio/sse/http 类型，与 Acorn 统一格式一致。
 
 use serde_json::Value;
 use std::collections::HashMap;
@@ -27,7 +27,7 @@ fn should_sync_zcode_mcp() -> bool {
     zcode_config::get_zcode_dir().exists()
 }
 
-/// CC Switch 的 `apps.zcode = true` 在 ZCode 配置中必须投影为
+/// Acorn 的 `apps.zcode = true` 在 ZCode 配置中必须投影为
 /// `enabled = true`，不能让统一配置里遗留的 `enabled: false` 覆盖应用状态。
 fn spec_for_zcode(server_spec: &Value) -> Result<Value, AppError> {
     let mut spec = server_spec.clone();
@@ -56,7 +56,7 @@ fn spec_from_zcode(mut spec: Value) -> (Value, bool) {
 /// Sync a single MCP server to ZCode live config.
 ///
 /// ZCode uses the standard connection format; only its embedded enabled flag
-/// is normalized from the CC Switch app selection.
+/// is normalized from the Acorn app selection.
 pub fn sync_single_server_to_zcode(id: &str, server_spec: &Value) -> Result<(), AppError> {
     if !should_sync_zcode_mcp() {
         return Ok(());
@@ -92,7 +92,7 @@ pub fn remove_server_from_zcode(id: &str) -> Result<(), AppError> {
 ///
 /// Existing servers will have the ZCode app enabled without overwriting other
 /// fields. Connection fields use the standard format; the embedded enabled
-/// flag is removed because CC Switch stores that state in `apps.zcode`.
+/// flag is removed because Acorn stores that state in `apps.zcode`.
 pub fn import_from_zcode(config: &mut MultiAppConfig) -> Result<usize, AppError> {
     let mcp_map = zcode_config::get_mcp_servers()?;
     if mcp_map.is_empty() {

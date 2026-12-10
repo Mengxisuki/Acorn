@@ -6,7 +6,7 @@ import { MODELS_DEV_SYNC_CONFIG_QUERY_KEY } from "@/lib/modelsDevAutoSync";
 import { extractErrorMessage } from "@/utils/errorUtils";
 
 /**
- * CC Switch 自己在后台发的请求（检查更新、同步模型定价）失败时，告诉用户是哪个请求、
+ * Acorn 自己在后台发的请求（检查更新、同步模型定价）失败时，告诉用户是哪个请求、
  * 连的哪个域名、用来做什么。
  *
  * 防火墙弹窗只显示进程和 IP，应用这边又一声不吭，用户就只能猜「它在偷偷连什么」(#9911)。

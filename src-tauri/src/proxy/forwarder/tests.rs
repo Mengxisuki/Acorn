@@ -3203,7 +3203,7 @@ mod codex_stack {
         upstream.seen.lock().await.pop().expect("upstream request")
     }
 
-    /// 隐私过滤在转发器出口执行：转换成哪种上游格式都过滤，CC Switch 自己包装的
+    /// 隐私过滤在转发器出口执行：转换成哪种上游格式都过滤，Acorn 自己包装的
     /// 压缩摘要也过滤；工具结果仍跟随子开关。工具定义的说明文字不碰（Claude Code 的
     /// Bash 工具说明里有 `noreply@anthropic.com`，模型会照抄进提交信息）。
     #[tokio::test]
@@ -3338,7 +3338,7 @@ mod codex_stack {
         }
     }
 
-    /// 请求体里 CC Switch 包装的压缩摘要解开后的正文
+    /// 请求体里 Acorn 包装的压缩摘要解开后的正文
     fn decoded_compaction_summaries(body: &Value) -> Vec<String> {
         body["input"]
             .as_array()

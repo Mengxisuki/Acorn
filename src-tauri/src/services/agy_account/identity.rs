@@ -1,5 +1,5 @@
 //! 认出 agy 钥匙串里那份登录是哪个 Google 账号。只在本地解码，不发任何请求：
-//! CC Switch 不用 agy 的 OAuth 客户端登录、续期，也不拿 agy 的令牌去问 Google。
+//! Acorn 不用 agy 的 OAuth 客户端登录、续期，也不拿 agy 的令牌去问 Google。
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::Deserialize;

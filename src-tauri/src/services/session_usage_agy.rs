@@ -1235,7 +1235,7 @@ mod tests {
                     "gemini-3.5-flash".to_string(),
                     "gemini-3.5-flash@high".to_string()
                 ),
-                // 不是 CC Switch 档位的 `@` 段原样保留
+                // 不是 Acorn 档位的 `@` 段原样保留
                 (
                     "claude-sonnet-4@20250514".to_string(),
                     "claude-sonnet-4@20250514".to_string()

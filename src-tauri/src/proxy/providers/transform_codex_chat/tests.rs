@@ -4589,7 +4589,7 @@ fn chat_error_to_response_error_falls_back_to_detail_field() {
     assert_eq!(result["error"]["type"], "upstream_error");
 }
 // Regression tests for tool_choice without tools guard
-// https://github.com/farion1231/cc-switch/issues/3557
+// https://github.com/Mengxisuki/Acorn/issues/3557
 
 #[test]
 fn responses_request_to_chat_drops_tool_choice_when_no_tools() {

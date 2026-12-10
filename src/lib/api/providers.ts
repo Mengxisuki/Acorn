@@ -94,7 +94,7 @@ export interface ClaudeDesktopDefaultRoute {
   supports1m: boolean;
 }
 
-/** WorkBuddy models.json 里的一个模型 id 及归属（CC Switch 供应商 id；null 是用户自己加的）。 */
+/** WorkBuddy models.json 里的一个模型 id 及归属（Acorn 供应商 id；null 是用户自己加的）。 */
 export interface WorkBuddyModelOwner {
   id: string;
   owner: string | null;
@@ -164,19 +164,6 @@ export const providersApi = {
   /** 库里读不出来的供应商：不在 getAll 里，只能删除 */
   async getUnreadable(appId: AppId): Promise<UnreadableEntry[]> {
     return await invoke("get_unreadable_providers", { app: appId });
-  },
-
-  /** Kimi「添加」：写进 config.toml 但不改默认模型（「切换」才改） */
-  async addToLiveConfig(id: string, appId: AppId): Promise<boolean> {
-    return await invoke("add_provider_to_live_config", { id, app: appId });
-  },
-
-  /**
-   * Remove provider from live config only (for additive mode apps like OpenCode)
-   * Does NOT delete from database - provider remains in the list
-   */
-  async removeFromLiveConfig(id: string, appId: AppId): Promise<boolean> {
-    return await invoke("remove_provider_from_live_config", { id, app: appId });
   },
 
   async switch(id: string, appId: AppId): Promise<SwitchResult> {

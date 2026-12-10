@@ -624,7 +624,7 @@ impl XaiOAuthManager {
         Ok(())
     }
 
-    /// 授权中心删掉了这些号：Grok CLI 现在登录的若是 CC Switch 替其中某个号写的（有登录暂存、
+    /// 授权中心删掉了这些号：Grok CLI 现在登录的若是 Acorn 替其中某个号写的（有登录暂存、
     /// 且不是暂存里原来的号），就按暂存还原原来的登录；原来的号也没了就删掉这一条，不让
     /// CLI 继续用已删除的号。Grok CLI 自己的登录不碰。失败只记日志。
     async fn release_grok_cli_login(&self, removed: &[String]) {

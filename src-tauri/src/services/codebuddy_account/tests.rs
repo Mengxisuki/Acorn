@@ -409,7 +409,7 @@ async fn a_restart_mid_login_restores_the_original_sign_in() {
     fx.set_live(&alice);
     fx.manager.start_login().await.unwrap();
     assert!(fx.marker().exists());
-    // CC Switch 退出：进行中的登录只在内存里，重开后靠落盘的记录认出自己的标记
+    // Acorn 退出：进行中的登录只在内存里，重开后靠落盘的记录认出自己的标记
     let reopened = CodebuddyAccountManager::with_auth_dir(fx.data_dir.clone(), fx.auth_dir.clone());
     assert!(reopened.recover_stale_marker().await.unwrap());
     assert!(!fx.marker().exists());
@@ -749,7 +749,7 @@ async fn an_unreadable_account_file_is_kept_instead_of_overwritten() {
     );
 }
 
-/// The rescue stash keeps logins CC Switch couldn't parse; a stash it can't read
+/// The rescue stash keeps logins Acorn couldn't parse; a stash it can't read
 /// itself must not be replaced by a fresh one.
 #[tokio::test]
 async fn an_unreadable_rescue_stash_is_kept_instead_of_overwritten() {

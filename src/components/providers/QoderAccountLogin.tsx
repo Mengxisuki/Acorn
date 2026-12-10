@@ -17,7 +17,7 @@ import { APP_DISPLAY_NAME } from "@/components/shell/AppGlyph";
 
 /**
  * Qoder 的账号：设置里选的那个版本（国际版 / 国内版各一套账号）。看状态只刷新已收录的号；
- * Qoder 里登录了还没收录的号，用户点「收录」才收录。删除只从 CC Switch 移除，不替 Qoder 登出。
+ * Qoder 里登录了还没收录的号，用户点「收录」才收录。删除只从 Acorn 移除，不替 Qoder 登出。
  */
 export function QoderAccountLogin({ edition }: { edition: QoderEdition }) {
   const { t } = useTranslation();

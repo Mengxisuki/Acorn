@@ -1,6 +1,6 @@
 //! Provider import from deep link
 //!
-//! Handles importing provider configurations via ccswitch:// URLs.
+//! Handles importing provider configurations via acorn:// URLs.
 
 use super::codex_link::{self, CodexLinkConfig};
 use super::grok_link::GrokLinkProfile;
@@ -303,7 +303,7 @@ impl ApiFormat {
             (AppType::Copilot, OpenAiChat) => Some("completions"),
             (AppType::Copilot, OpenAiResponses) => Some("responses"),
             (AppType::WorkBuddy, OpenAiChat) => Some("openai-completions"),
-            // ZCode 卡片的 `kind` 是 CC Switch 自己的取值（anthropic / openai-compatible /
+            // ZCode 卡片的 `kind` 是 Acorn 自己的取值（anthropic / openai-compatible /
             // openai），写盘时再由 zcode_config 换成 ZCode 原生的 api.type。
             (AppType::ZCode, Anthropic) => Some("anthropic"),
             (AppType::ZCode, OpenAiChat) => Some("openai-compatible"),
@@ -403,7 +403,7 @@ pub(super) fn check_link_values(
 /// omp 会把这个 `apiKey` 换成别的值：`!` 开头的命令、看起来是环境变量名的值，或本机此刻就能
 /// 按环境变量 / `.env` 解析成别的东西的值（用 omp 自己的解析规则判断）。
 ///
-/// 只靠最后一条不够：omp 常在终端里运行，环境和图形界面启动的 CC Switch 不同，`TOKEN` 这种
+/// 只靠最后一条不够：omp 常在终端里运行，环境和图形界面启动的 Acorn 不同，`TOKEN` 这种
 /// 名字导入时查不到、运行时却能查到。所以没有小写字母的标识符（`TOKEN`、`GITHUB_TOKEN`）一律
 /// 当变量名拒绝；真实 Key 多带 `-`、`.` 或小写字母，全大写字母数字的 Key 要在编辑器里手动填。
 fn is_omp_key_reference(value: &str) -> bool {
@@ -500,6 +500,49 @@ pub(crate) fn build_provider_from_request(
         in_failover_queue: false,
     };
 
+    Ok(provider)
+}
+
+/// 按请求生成一张固定 id 的托管卡（Oak 写入各工具配置用）。
+///
+/// 与链接导入共用 [`build_provider_from_request`]，保证各工具的配置形状只有一份实现；
+/// 区别只是 id 由调用方指定，并补上链接导入在定 id 后才做的 Kimi 模型键命名空间。
+pub(crate) fn build_managed_provider(
+    app_type: &AppType,
+    request: &DeepLinkImportRequest,
+    id: &str,
+) -> Result<Provider, AppError> {
+    let mut provider = if matches!(app_type, AppType::Codebuddy) {
+        // CodeBuddy 每个模型是一张卡，id 就是写进 models.json 的模型名；
+        // url 是完整的 Chat Completions 地址，形状同 CodeBuddy 页面的编辑器。
+        let model = required_link_model(app_type, request)?;
+        Provider {
+            id: String::new(),
+            name: request.name.clone().unwrap_or_default(),
+            settings_config: json!({
+                "name": model,
+                "vendor": request.name.clone().unwrap_or_default(),
+                "url": get_primary_endpoint(request),
+                "apiKey": normalize_deeplink_api_key(request.api_key.as_deref().unwrap_or_default()),
+                "supportsToolCall": true,
+            }),
+            website_url: request.homepage.clone(),
+            category: None,
+            created_at: None,
+            sort_index: None,
+            notes: None,
+            meta: None,
+            icon: None,
+            icon_color: None,
+            in_failover_queue: false,
+        }
+    } else {
+        build_provider_from_request(app_type, request)?
+    };
+    provider.id = id.to_string();
+    if matches!(app_type, AppType::Kimi) {
+        namespace_kimi_models(&mut provider.settings_config, &provider.id);
+    }
     Ok(provider)
 }
 
@@ -1441,7 +1484,7 @@ fn namespace_kimi_models(settings: &mut serde_json::Value, id: &str) {
     }
 }
 
-/// Oh My Pi 的 models.yml 节点：和 Pi 一样只写一个模型，但没有 `name` 字段（显示名在 CC Switch）。
+/// Oh My Pi 的 models.yml 节点：和 Pi 一样只写一个模型，但没有 `name` 字段（显示名在 Acorn）。
 fn build_omp_settings(
     request: &DeepLinkImportRequest,
     api_format: Option<ApiFormat>,

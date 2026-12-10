@@ -194,7 +194,7 @@ pub(crate) fn replace(
 ) -> Result<(), String> {
     let _guard = NativeLock::acquire(root)?;
     if read_unlocked(root, edition)?.as_ref() != expected {
-        return Err("Qoder login changed outside CC Switch. Refresh and retry".into());
+        return Err("Qoder login changed outside Acorn. Refresh and retry".into());
     }
     let path = credential_path(root, edition);
     if let Some(next) = next {
@@ -279,7 +279,7 @@ impl AccountStore {
         let current = capture(root, edition)?;
         let active = current.as_ref() == Some(expected);
         if was_current && !active {
-            return Err("Qoder login changed outside CC Switch. Refresh and retry".into());
+            return Err("Qoder login changed outside Acorn. Refresh and retry".into());
         }
         if active {
             replace(root, edition, current.as_ref(), Some(next))?;
@@ -352,8 +352,8 @@ impl AccountStore {
                 .as_deref()
                 .is_some_and(|value| !value.trim().is_empty())
         };
-        // Qoder renewed the login outside CC Switch (e.g. a CLI run). The account
-        // CC Switch last confirmed as Qoder's login still reports the same identity,
+        // Qoder renewed the login outside Acorn (e.g. a CLI run). The account
+        // Acorn last confirmed as Qoder's login still reports the same identity,
         // so it is the same account with a new credential. A display name alone is
         // not trusted for any other saved account.
         if nonempty(&profile.username) || nonempty(&profile.email) {
@@ -559,7 +559,7 @@ mod tests {
     #[test]
     fn qoder_renewed_login_with_only_a_username_maps_back_to_the_active_account() {
         // Qoder CN profiles often carry a username only. When Qoder rewrites the
-        // credential outside CC Switch, the account CC Switch last confirmed as the
+        // credential outside Acorn, the account Acorn last confirmed as the
         // login is refreshed instead of being reported (and collected) again.
         let profile = AccountProfile {
             username: Some("farion".into()),

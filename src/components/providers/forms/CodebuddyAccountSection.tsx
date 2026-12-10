@@ -41,7 +41,7 @@ interface CodebuddyAccountSectionProps {
 /**
  * 授权中心的 CodeBuddy 账号组。CodeBuddy 只有一份全局登录（凭据文件），「在用」就是它现在
  * 登着的那个号。切换账号：账号 ⋯ 里的「切换 CodeBuddy 到这个账号」，或供应商列表里「添加」
- * 绑定了这个账号的「CodeBuddy 官方登录」卡（两边落到同一个 `switch_to`）。删账号只删 CC Switch 的副本。
+ * 绑定了这个账号的「CodeBuddy 官方登录」卡（两边落到同一个 `switch_to`）。删账号只删 Acorn 的副本。
  * 「添加账号」在已登录时会先确认，再让 CodeBuddy 暂时退出登录（见 `useCodebuddyLogin`）。
  */
 export const CodebuddyAccountSection: React.FC<
@@ -190,7 +190,7 @@ export const CodebuddyAccountSection: React.FC<
       >
         {t("authCenter.codebuddy.unrecognizedNote", {
           defaultValue:
-            "可能由 WorkBuddy 加密托管。CC Switch 不会改动它，也不能在这里切换账号。",
+            "可能由 WorkBuddy 加密托管。Acorn 不会改动它，也不能在这里切换账号。",
         })}
       </Notice>
     ) : undefined;
@@ -273,7 +273,7 @@ export const CodebuddyAccountSection: React.FC<
         othersRemain={accounts.length > 1}
         note={t("authCenter.codebuddy.removeNote", {
           defaultValue:
-            "只删除 CC Switch 里的副本，不会让 CodeBuddy 退出登录。",
+            "只删除 Acorn 里的副本，不会让 CodeBuddy 退出登录。",
         })}
         pending={isRemovingAccount}
         onConfirm={confirmRemove}

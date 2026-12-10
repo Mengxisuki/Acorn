@@ -265,7 +265,7 @@ export const handlers = [
   // Skills / 用量：新加的只读或重投影命令，测试里默认都成功
   http.post(`${TAURI_ENDPOINT}/resync_skills_to_apps`, () => success([])),
   http.post(`${TAURI_ENDPOINT}/get_cc_switch_skills_dir`, () =>
-    success("/home/test/.cc-switch/skills"),
+    success("/home/test/.acorn/skills"),
   ),
   http.post(`${TAURI_ENDPOINT}/open_cc_switch_skills_dir`, () => success(true)),
   // 仓库访问令牌（#9666）：默认一个都没有，保存 / 删除原样回主机名
@@ -458,6 +458,23 @@ export const handlers = [
   http.post(`${TAURI_ENDPOINT}/take_startup_attach_failures`, () =>
     success([]),
   ),
+  // Oak：默认未登录；登录后返回固定账号，Key 列表为空、工具未绑定
+  http.post(`${TAURI_ENDPOINT}/oak_status`, () =>
+    success({ signedIn: false, account: null, expiresAt: 0 }),
+  ),
+  http.post(`${TAURI_ENDPOINT}/oak_sign_in`, () =>
+    success({
+      signedIn: true,
+      account: {
+        username: "oak-user",
+        displayName: "Oak User",
+        group: "default",
+      },
+      expiresAt: 1_900_000_000,
+    }),
+  ),
+  http.post(`${TAURI_ENDPOINT}/oak_list_keys`, () => success([])),
+  http.post(`${TAURI_ENDPOINT}/oak_tool_binding`, () => success(null)),
   http.post(`${TAURI_ENDPOINT}/take_tray_navigation`, () => success(null)),
   http.post(`${TAURI_ENDPOINT}/tray_app_page_seen`, () => success(null)),
   http.post(`${TAURI_ENDPOINT}/add_to_failover_queue`, () => success(true)),

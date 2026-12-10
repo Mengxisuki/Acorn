@@ -365,7 +365,7 @@ fn changed(path: &Path) -> AppError {
 }
 
 fn backup_original(path: &Path, bytes: &[u8]) -> Result<(), AppError> {
-    let backup = path.with_extension("json.cc-switch-copilot-cli.bak");
+    let backup = path.with_extension("json.acorn-copilot-cli.bak");
     if backup.exists() {
         return Ok(());
     }

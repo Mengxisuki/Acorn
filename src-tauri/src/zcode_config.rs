@@ -584,7 +584,7 @@ fn template_by_id(template_id: &str) -> Option<&'static ZCodeTemplate> {
 }
 
 /// ZCode 自管连接的 providerId（按模板 id 建号，或 builtin/account 套餐）。
-/// 这些是用户在 ZCode 内登录/添加产生的，CC Switch 不导入、不删除，
+/// 这些是用户在 ZCode 内登录/添加产生的，Acorn 不导入、不删除，
 /// 与 OpenCode 等 additive 应用「自管节点跳过」的策略一致。
 pub fn is_zcode_managed_provider_id(id: &str) -> bool {
     id.starts_with("builtin:") || id.starts_with("account:") || template_by_id(id).is_some()
@@ -600,13 +600,13 @@ fn is_zcode_numbered_id(id: &str, base: &str) -> bool {
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// 这条个人规则是不是用户在 ZCode 里自己建的（不归 CC Switch 管）。
+/// 这条个人规则是不是用户在 ZCode 里自己建的（不归 Acorn 管）。
 ///
-/// 这类规则带着 ZCode 侧的模板、端点、logo、请求头等字段，CC Switch 的结构表达不全，
+/// 这类规则带着 ZCode 侧的模板、端点、logo、请求头等字段，Acorn 的结构表达不全，
 /// 导入后一回写就会丢字段，所以导入时一律跳过：
 /// - 内置 / 账号连接、模板 id 本身（[`is_zcode_managed_provider_id`]）；
 /// - 带 `templateId` 且 id 是 `<templateId>` 或 `<templateId>-<n>` 的（ZCode 从模板新建）；
-/// - 模板不在 CC Switch 已知表里的（还原不出端点）；
+/// - 模板不在 Acorn 已知表里的（还原不出端点）；
 /// - `new-provider`、`new-provider-<n>`（ZCode 新建空白供应商的编号）。
 pub fn is_zcode_user_owned_rule(rule: &Value) -> bool {
     let Some(id) = rule.get("providerId").and_then(Value::as_str) else {
@@ -842,7 +842,7 @@ fn clear_leaf(root: &mut Value, path: &[&str]) -> bool {
     obj.is_empty()
 }
 
-/// 把 CC Switch 表单里的模型上下文 / 输出上限同步进 `modelConfigRules`。
+/// 把 Acorn 表单里的模型上下文 / 输出上限同步进 `modelConfigRules`。
 ///
 /// 写法与 ZCode 自己界面的「推荐配置」模式一致：`providerModelRules` 里一条只带用户填了的
 /// 叶子的稀疏规则，其余能力项（图片、推理档位及其请求映射）继续沿用 ZCode 内置推荐值。
@@ -1034,7 +1034,7 @@ fn provider_config_to_rule(id: &str, config: &ZCodeProviderConfig) -> Value {
     }
 
     // 用户选的模型全部写进 personalModelIds：ZCode 解析时会自己剔掉和模板内置重复的
-    // （resolver.ts 的 personalIdsInOrder），不用 CC Switch 维护一份会过时的模板模型表。
+    // （resolver.ts 的 personalIdsInOrder），不用 Acorn 维护一份会过时的模板模型表。
     // 一个都没选就都留空，ZCode 按模板内置的模型和顺序来。
     let user_model_ids: Vec<Value> = config
         .models
@@ -1731,7 +1731,7 @@ mod tests {
         ));
         assert!(owned(json!({"providerId": "new-provider-3"})));
         assert!(owned(json!({"config": {}})));
-        // CC Switch 写的：自定义 key，模板要么没有，要么是已知模板
+        // Acorn 写的：自定义 key，模板要么没有，要么是已知模板
         assert!(!owned(json!({"providerId": "my-glm"})));
         assert!(!owned(
             json!({"providerId": "my-glm", "templateId": "zai-api"})

@@ -7,7 +7,7 @@
 //! |---|---|---|
 //! | 进入 | 写代理契约（路由供应商的） | proxy，接上，记下契约；路由没有值时用直连指针初始化 |
 //! | 退出 | 写回直连指针的供应商 | direct；路由保留 |
-//! | 分离（退出 CC Switch） | 同退出 | 模式、路由不变，未接上 |
+//! | 分离（退出 Acorn） | 同退出 | 模式、路由不变，未接上 |
 //! | 接上（启动） | 按保存的路由写代理契约 | 接上 |
 //! | 换路由 | 契约没变就不碰；变了先改写客户端 | 路由、契约 |
 //!
@@ -420,7 +420,7 @@ fn commit_state(state: &AppState, app: &AppType, target: &PendingTarget) -> Resu
 }
 
 /// 写代理契约。`target` 的 `contract` 由这里填好。契约没变时不碰客户端文件（返回假）；接上
-/// （启动时）一律重写：顺带核对路由供应商还能用（比如托管账号还在），并修正 CC Switch
+/// （启动时）一律重写：顺带核对路由供应商还能用（比如托管账号还在），并修正 Acorn
 /// 没运行期间客户端文件里的漂移。
 ///
 /// `next_stack` 是这次操作之后的 Stack 名单：参与契约计算，随同一个操作落定
@@ -435,7 +435,7 @@ async fn write_proxy(
     next_stack: Option<StackState>,
 ) -> Result<bool, String> {
     let (proxy_url, codex_base_url) = state.proxy_service.build_proxy_urls().await?;
-    // 改用 CC Switch 的目录时契约可能没变（指针只在 live 里），也要重写。
+    // 改用 Acorn 的目录时契约可能没变（指针只在 live 里），也要重写。
     let force = op_name == op::ATTACH || op_name == op::CATALOG;
     let stack = match &next_stack {
         Some(next) => next.clone(),
@@ -608,7 +608,7 @@ fn write_direct(
                 projection.as_ref().unwrap_or(&empty),
             );
             crate::services::provider::claude_official::strip_from_patch(&mut patch);
-            // 退出路由（不是退出 CC Switch 时的分离）回到直连的官方卡：和切换一样把它绑的
+            // 退出路由（不是退出 Acorn 时的分离）回到直连的官方卡：和切换一样把它绑的
             // 账号换进 Claude Code 的登录（路由期间可能改过这张卡绑的号）
             let login_target = usable_direct(app, direct.as_ref()).filter(|_| op_name == op::EXIT);
             crate::services::provider::claude_official::with_login_switch(login_target, || {
@@ -668,7 +668,7 @@ fn write_direct(
                     GrokProjection { table: None }
                 })
             });
-            // 退出路由（不是退出 CC Switch 时的分离）回到直连的官方卡：和切换一样换好 Grok CLI
+            // 退出路由（不是退出 Acorn 时的分离）回到直连的官方卡：和切换一样换好 Grok CLI
             // 的登录（路由期间可能改过直连卡或它绑的号）。登录换不了不能让客户端一直指着
             // 代理：只写配置，记日志。
             let login = usable_direct(app, direct.as_ref())
@@ -975,7 +975,7 @@ fn spawn_loopback_check(state: &AppState, app: &AppType, notify: bool) {
         let Ok((origin, _)) = service.build_proxy_urls().await else {
             return;
         };
-        // 客户端地址改成别的机器时，CC Switch 这边走一遍代表不了客户端。
+        // 客户端地址改成别的机器时，Acorn 这边走一遍代表不了客户端。
         if !crate::proxy::http_client::is_loopback_url(&origin) {
             return;
         }
@@ -983,7 +983,7 @@ fn spawn_loopback_check(state: &AppState, app: &AppType, notify: bool) {
             return;
         };
         log::warn!(
-            "[MODE] {} 的本地路由 {origin} 按系统代理访问回不到 CC Switch（{reason}），\
+            "[MODE] {} 的本地路由 {origin} 按系统代理访问回不到 Acorn（{reason}），\
              客户端的请求可能被系统代理接走",
             app.as_str()
         );
@@ -1054,7 +1054,7 @@ pub async fn exit_apps_in_mode(state: &AppState, stack: bool) -> Result<Vec<Stri
     Ok(exited)
 }
 
-/// `keep_mode` 为真是分离（退出 CC Switch）：模式和路由不变，只把客户端指回直连。
+/// `keep_mode` 为真是分离（退出 Acorn）：模式和路由不变，只把客户端指回直连。
 fn exit_locked(state: &AppState, app: &AppType, keep_mode: bool) -> Result<(), String> {
     let mode = current::mode_state(app);
     if keep_mode && !mode.attached {
@@ -1156,14 +1156,14 @@ pub async fn exit_all(state: &AppState) -> Result<(), String> {
     }
 }
 
-/// 退出 CC Switch 时：把接上代理的客户端都指回直连（模式不变，下次启动再接上），再停掉
+/// 退出 Acorn 时：把接上代理的客户端都指回直连（模式不变，下次启动再接上），再停掉
 /// 代理服务。
 ///
 /// Claude Desktop 不分离：它只在启动时读配置，运行中的 Desktop 改了文件也照样连着路由；
-/// 分离反而会在 CC Switch 关着时把 Desktop 换成直连那家（映射卡写不进去时是官方登录），
-/// 下次打开 CC Switch 又换回来，每次都要重启 Desktop。
+/// 分离反而会在 Acorn 关着时把 Desktop 换成直连那家（映射卡写不进去时是官方登录），
+/// 下次打开 Acorn 又换回来，每次都要重启 Desktop。
 ///
-/// Antigravity 也是桌面版只在启动时读，但它的 CLI 每次启动都读：分离后 CC Switch 关着时新开的
+/// Antigravity 也是桌面版只在启动时读，但它的 CLI 每次启动都读：分离后 Acorn 关着时新开的
 /// CLI 还能直连；不分离的话 CLI 和桌面版都连不上已经停掉的路由。所以照常分离。
 pub async fn detach_all(state: &AppState) {
     for app in route_mode_apps().filter(|app| *app != AppType::ClaudeDesktop) {
@@ -1355,7 +1355,7 @@ pub fn reject_unsupported_official(app: &AppType, provider: &Provider) -> Result
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StackWriteError {
-    /// 已部分写入：客户端文件可能一半新一半旧，下次操作这个应用或重启 CC Switch 时按
+    /// 已部分写入：客户端文件可能一半新一半旧，下次操作这个应用或重启 Acorn 时按
     /// pending 补完，最终是新名单。为假时什么都没改。
     pub partial: bool,
     pub message: String,
@@ -1588,8 +1588,8 @@ pub fn stack_views(state: &AppState, app: &AppType) -> Result<StackView, String>
 
 /// [`stack_views`] 再加上 Codex 客户端是否可能缓存旧登录或模型列表（要读进程表，放到阻塞线程
 /// 池里）。账号与目录检测都不分模式：切换账号、直连↔路由切换也会让已启动的客户端拿着旧登录
-/// 或旧目录，同样要重启。路由那家自己管理目录时，重启也看不到 CC Switch 的目录，已经有
-/// `notice` 说明，不再查目录。没有目录时（直连、路由那家没配目录）照样查：之前在 CC Switch
+/// 或旧目录，同样要重启。路由那家自己管理目录时，重启也看不到 Acorn 的目录，已经有
+/// `notice` 说明，不再查目录。没有目录时（直连、路由那家没配目录）照样查：之前在 Acorn
 /// 的目录时启动的客户端还拿着它。
 pub async fn stack_view_with_clients(state: &AppState, app: &AppType) -> Result<StackView, String> {
     let mut view = stack_views(state, app)?;
@@ -1644,7 +1644,7 @@ fn codex_stack_notice_with_reasons(
 }
 
 /// Codex Stack 模式下聚合的模型被路由那家自己的模型目录挡住（`routeOwnsCatalog`，用户在提示
-/// 上点了才调）：去掉它行里指向别的文件的 `model_catalog_json`，按当前路由重写，改用 CC Switch
+/// 上点了才调）：去掉它行里指向别的文件的 `model_catalog_json`，按当前路由重写，改用 Acorn
 /// 生成的目录。返回之后还剩的提示。
 ///
 /// 先改行再写客户端：写失败时下一次重写按新的行投影，指针照样清掉。
@@ -1739,7 +1739,7 @@ pub async fn resync_route(state: &AppState, app: &AppType) -> Result<(), String>
     resync_route_locked(state, app).await
 }
 
-/// 后台检查（CC Switch 启动时和之后每 15 分钟）：Codex 官方做路由、发布了 Stack 模型时，
+/// 后台检查（Acorn 启动时和之后每 15 分钟）：Codex 官方做路由、发布了 Stack 模型时，
 /// 目标登录的官方模型缓存没有或过期了就刷新（一定联网）；客户端落后于缓存（列表刚变，
 /// 或者之前重写失败了）就重写客户端文件。
 pub async fn check_codex_official_models(state: &AppState) {
@@ -1899,7 +1899,7 @@ pub async fn startup(state: &AppState) {
     }
     // 接上失败退回直连的应用可能已经把代理拉起来了。
     stop_server_if_unused(state).await;
-    // 记一次新启动的 Codex 会读到的目录：兜住启动时补完的操作和 CC Switch 没开时的外部修改。
+    // 记一次新启动的 Codex 会读到的目录：兜住启动时补完的操作和 Acorn 没开时的外部修改。
     codex_client_catalog::observe(&DeviceStore::for_device());
 }
 
@@ -2040,7 +2040,7 @@ async fn drain_legacy_backup(state: &AppState, app: &AppType) -> bool {
         }
     };
     let dir = crate::config::get_home_dir()
-        .join(".cc-switch")
+        .join(".acorn")
         .join("backups")
         .join("proxy-live-backup");
     let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ");
@@ -2087,7 +2087,7 @@ pub fn direct_provider_id(state: &AppState, app: &AppType) -> Result<Option<Stri
 pub struct AppModeView {
     /// `direct` / `route` / `stack`
     pub mode: &'static str,
-    /// 客户端文件指着代理（CC Switch 运行时为真；退出时分离）
+    /// 客户端文件指着代理（Acorn 运行时为真；退出时分离）
     pub attached: bool,
     pub route_provider_id: Option<String>,
     pub direct_provider_id: Option<String>,
