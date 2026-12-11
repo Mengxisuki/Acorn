@@ -2,7 +2,7 @@
 //!
 //! 顺序规则：`/api/status` 的 `server_address` 在前，其后是 `api_info` 里的各条线路，
 //! 最后补上内置引导地址兜底；同一来源（scheme + host + port）只保留一次。
-//! 例：`oak.qingshukeji.top` 连不上时改用 `cn.oak.qingshukeji.top`。
+//! 默认使用 `cn.oak.qingshukeji.top`，平台提供的其他线路按顺序尝试。
 //!
 //! 地址列表只在后端使用，不下发给界面：用户不能配置、修改或查看网关线路。
 
@@ -15,10 +15,8 @@ use serde::Deserialize;
 use super::OakError;
 
 /// 内置引导地址：首次启动、或平台状态接口暂时不可用时用它们取线路列表。
-const BOOTSTRAP_BASES: &[&str] = &[
-    "https://oak.qingshukeji.top",
-    "https://cn.oak.qingshukeji.top",
-];
+const OAK_HOST: &str = "cn.oak.qingshukeji.top";
+const BOOTSTRAP_BASES: &[&str] = &["https://cn.oak.qingshukeji.top"];
 /// 线路列表的缓存时间；过期后下一次请求前重新读取平台状态。
 const REFRESH_INTERVAL: Duration = Duration::from_secs(10 * 60);
 /// 读取平台状态的超时；只用于选线，不能拖慢正常请求太久。
@@ -68,7 +66,7 @@ struct ApiInfo {
 /// 只接受 https 且不带路径、查询、用户信息的地址，防止被下发的数据把密钥引到别处的路径。
 pub(crate) fn normalize_base(raw: &str) -> Option<String> {
     // 解析失败或不是合法 URL 的条目直接丢弃，不影响其他线路。
-    let parsed = url::Url::parse(raw.trim()).ok()?;
+    let mut parsed = url::Url::parse(raw.trim()).ok()?;
     // 逐项拒绝：非 https、无主机、带用户名或密码、带查询、片段或路径。
     if parsed.scheme() != "https"
         || parsed.host_str().is_none()
@@ -79,6 +77,10 @@ pub(crate) fn normalize_base(raw: &str) -> Option<String> {
         || !matches!(parsed.path(), "" | "/")
     {
         return None;
+    }
+    // 平台状态仍可能返回迁移前的域名，统一到当前地址后再去重。
+    if parsed.host_str() == Some("oak.qingshukeji.top") {
+        parsed.set_host(Some(OAK_HOST)).ok()?;
     }
     // origin 会把主机名转成小写并去掉默认端口，保证同一线路去重时只算一次。
     Some(parsed.origin().ascii_serialization())
@@ -214,38 +216,46 @@ mod tests {
     // 服务地址与 API 信息里重复的线路只保留第一次出现的位置。
     fn server_address_comes_first_then_api_info_then_bootstrap() {
         let ordered = order_bases(
-            Some("https://oak.qingshukeji.top/"),
+            Some("https://primary.example.com/"),
             &[
-                "https://cn.oak.qingshukeji.top".to_string(),
-                "https://oak.qingshukeji.top".to_string(),
                 "https://backup.example.com".to_string(),
+                "https://primary.example.com".to_string(),
             ],
         );
         assert_eq!(
             ordered,
             vec![
-                "https://oak.qingshukeji.top",
-                "https://cn.oak.qingshukeji.top",
+                "https://primary.example.com",
                 "https://backup.example.com",
+                "https://cn.oak.qingshukeji.top",
             ]
         );
+    }
+
+    #[test]
+    fn redirects_the_legacy_host_and_deduplicates_it() {
+        let ordered = order_bases(
+            Some("https://Oak.QingShuKeJi.top/"),
+            &["https://cn.oak.qingshukeji.top".to_string()],
+        );
+        assert_eq!(ordered, BOOTSTRAP_BASES.to_vec());
     }
 
     #[test]
     // 平台数据属于外部输入：http、带路径或带凭据的地址都不能用于发送密钥。
     fn rejects_unsafe_addresses_from_the_platform() {
         for raw in [
-            "http://oak.qingshukeji.top",
-            "https://user@oak.qingshukeji.top",
-            "https://oak.qingshukeji.top/v1",
-            "https://oak.qingshukeji.top/?x=1",
+            "http://cn.oak.qingshukeji.top",
+            "https://user@cn.oak.qingshukeji.top",
+            "https://cn.oak.qingshukeji.top/v1",
+            "https://cn.oak.qingshukeji.top/?x=1",
             "not a url",
         ] {
             assert_eq!(normalize_base(raw), None, "{raw}");
         }
         assert_eq!(
-            normalize_base("https://Oak.QingShuKeJi.top:8443/").as_deref(),
-            Some("https://oak.qingshukeji.top:8443")
+            normalize_base("https://CN.Oak.QingShuKeJi.top:8443/").as_deref(),
+            Some("https://cn.oak.qingshukeji.top:8443")
         );
     }
 

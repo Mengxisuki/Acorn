@@ -56,6 +56,7 @@ describe("UpdateProvider auto update", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 
@@ -64,7 +65,7 @@ describe("UpdateProvider auto update", () => {
     info: { currentVersion: "4.0.0", availableVersion: version },
   });
 
-  it("starts the background download as soon as the startup check finds a new version", async () => {
+  it("starts the background download as soon as a manual check finds a new version", async () => {
     // 开发构建不主动下载，这里按正式构建测
     vi.stubEnv("DEV", false);
     mocks.status.enabled = true;
@@ -76,7 +77,10 @@ describe("UpdateProvider auto update", () => {
       </UpdateProvider>,
     );
 
-    // 启动检查在挂载 1 秒后才跑
+    await act(async () => {
+      await ctx.refreshAutoUpdate();
+      await ctx.checkUpdate();
+    });
     await waitFor(
       () => expect(mocks.downloadAppUpdate).toHaveBeenCalledTimes(1),
       { timeout: 3000 },
@@ -89,7 +93,10 @@ describe("UpdateProvider auto update", () => {
     expect(mocks.downloadAppUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it("does not download when the toggle is off", async () => {
+  it("does not check or download on startup", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("DEV", false);
+    mocks.status.enabled = true;
     mocks.checkForUpdate.mockResolvedValue(available("4.1.0"));
 
     render(
@@ -98,16 +105,16 @@ describe("UpdateProvider auto update", () => {
       </UpdateProvider>,
     );
 
-    await waitFor(
-      () => expect(screen.getByTestId("probe")).toHaveTextContent("true:4.1.0"),
-      { timeout: 3000 },
-    );
+    await act(async () => {
+      await ctx.refreshAutoUpdate();
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(mocks.checkForUpdate).not.toHaveBeenCalled();
     expect(mocks.downloadAppUpdate).not.toHaveBeenCalled();
   });
 
-  it("treats a downloaded package as an available update even when the online check fails", async () => {
+  it("shows a downloaded package without an online check", async () => {
     mocks.status.ready = { version: "4.1.0" };
-    mocks.checkForUpdate.mockRejectedValue(new Error("offline"));
 
     render(
       <UpdateProvider>
@@ -118,27 +125,6 @@ describe("UpdateProvider auto update", () => {
     await waitFor(() =>
       expect(screen.getByTestId("probe")).toHaveTextContent("true:4.1.0"),
     );
-  });
-
-  it("rechecks online at most once per downloaded version while the prompt polls", async () => {
-    mocks.status.ready = { version: "4.1.0" };
-    mocks.checkForUpdate.mockRejectedValue(new Error("offline"));
-
-    render(
-      <UpdateProvider>
-        <Probe />
-      </UpdateProvider>,
-    );
-    await waitFor(() => expect(ctx.readyUpdate?.version).toBe("4.1.0"));
-    // 启动检查（1 秒后）之外，补查只该发生一次
-    await waitFor(() => expect(mocks.checkForUpdate).toHaveBeenCalled());
-    const callsAfterFirstRecheck = mocks.checkForUpdate.mock.calls.length;
-
-    for (let i = 0; i < 3; i += 1) {
-      await act(async () => {
-        await ctx.refreshAutoUpdate();
-      });
-    }
-    expect(mocks.checkForUpdate.mock.calls.length).toBe(callsAfterFirstRecheck);
+    expect(mocks.checkForUpdate).not.toHaveBeenCalled();
   });
 });

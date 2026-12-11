@@ -13,5 +13,5 @@
 
 ## 2026-12-09 17:31:41 +00:00 — Oak 线路内置并按“API 信息”顺延
 
-- 选择：内置 `oak.qingshukeji.top`、`cn.oak.qingshukeji.top`；运行时读取 `/api/status` 的 `server_address` 与 `api_info`，顺序为服务地址 → API 信息 → 内置地址，去重后缓存 10 分钟。连接失败时任何请求都换线；超时和 502–504 只对可重放请求换线，写请求不重放。线路只在后端使用，界面不展示、不可配置。
+- 选择：内置 `cn.oak.qingshukeji.top`；运行时读取 `/api/status` 的 `server_address` 与 `api_info`，顺序为服务地址 → API 信息 → 内置地址，去重后缓存 10 分钟。连接失败时任何请求都换线；超时和 502–504 只对可重放请求换线，写请求不重放。线路只在后端使用，界面不展示、不可配置。
 - 待做：本地路由网关接入同一套线路顺延（见 `docs/handoff.md`）。

@@ -389,7 +389,7 @@ mod tests {
             state: "s".repeat(32),
         };
         let url = authorize_url(
-            "https://oak.qingshukeji.top",
+            "https://cn.oak.qingshukeji.top",
             "http://127.0.0.1:5000/callback",
             &secrets,
             "MacBook",

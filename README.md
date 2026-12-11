@@ -8,7 +8,7 @@
 
 ## 简介
 
-Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权见 `LICENSE`）改造：去掉手动的“供应商”管理，改为登录 [Oak 平台](https://oak.qingshukeji.top)后，在各工具页选择或新建 Oak API 密钥、选择模型，Acorn 自动写入工具配置。MCP、Skills、提示词、会话、用量等模块保留。
+Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权见 `LICENSE`）改造：去掉手动的“供应商”管理，改为登录 [Oak 平台](https://cn.oak.qingshukeji.top)后，在各工具页选择或新建 Oak API 密钥、选择模型，Acorn 自动写入工具配置。MCP、Skills、提示词、会话、用量等模块保留。
 
 支持的工具：Claude Code、Claude Desktop、Codex、Gemini CLI、Grok Build、OpenCode、OpenClaw、Hermes、Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Antigravity、Oh My Pi、Copilot CLI、WorkBuddy、CodeBuddy、ZCode、Qoder CLI。
 
@@ -23,7 +23,7 @@ Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权
 ## Oak 接入设计
 
 - **登录**：系统浏览器 + 回环地址 `http://127.0.0.1:<随机端口>/callback` + PKCE S256（RFC 8252 / RFC 7636）。Oak 侧签发限定权限的个人访问令牌（`api_key:read/reveal/write`、`profile:read`、`usage:read`，30 天），令牌存系统钥匙串（macOS 钥匙串 / Windows 凭据管理器；Linux 存应用目录下 0600 文件）。
-- **线路**：内置 `oak.qingshukeji.top`、`cn.oak.qingshukeji.top`；运行时读取 Oak `/api/status` 的 `server_address` 与“API 信息”，按顺序顺延（连接失败、超时或 502–504 时换下一条）。线路只在后端使用，界面不展示、不可配置。
+- **线路**：内置 `cn.oak.qingshukeji.top`；运行时读取 Oak `/api/status` 的 `server_address` 与“API 信息”，按顺序顺延（连接失败、超时或 502–504 时换下一条）。线路只在后端使用，界面不展示、不可配置。
 - **写入工具**：每个工具一张固定 id 为 `oak` 的托管卡（CodeBuddy 以模型名为 id），配置形状复用 `deeplink::build_managed_provider`；写入前向 Oak 重新核对 Key 的模型目录与协议。
 - Oak 侧接口：`GET/POST /api/desktop/authorize`（仅网页会话）、`POST /api/desktop/token`（PKCE 换取）、`DELETE /api/desktop/token`（令牌撤销自身），网页授权页路由 `/desktop/authorize`。
 

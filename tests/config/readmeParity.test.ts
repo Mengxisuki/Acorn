@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // README 是整页文档，没有逐句回退：哪份漏改了，读者就看到一份半新半旧的页面。
-// 这里拦住最容易漏的两类改动：章节结构和赞助商表。
 const ROOT = path.resolve(__dirname, "../..");
 
 const READMES = [
@@ -17,30 +16,26 @@ const READMES = [
   ["README_DE.md", "Deutsch"],
 ] as const;
 
-// 简体中文版面向大陆读者，赞助商表有地区版本（国内活动页、中文横幅），
-// 只校验行数；其余各版与英文版逐个链接对齐。
-const REGIONAL_SPONSOR_VARIANTS = new Set(["README_ZH.md"]);
-
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 
 const headingLevels = (text: string) =>
   [...text.matchAll(/^(#{1,4}) /gm)].map((m) => m[1].length);
 
-const sponsorSection = (text: string) => {
-  const start = text.search(/^## /m);
-  const next = text.slice(start + 3).search(/^## /m);
-  return text.slice(start, start + 3 + next);
-};
+const reference = read("README_ZH.md");
 
-const htmlLinks = (text: string) =>
-  [...text.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+describe.each(READMES)("%s content", (file) => {
+  it("contains no sponsor section or referral table", () => {
+    expect(read(file)).not.toMatch(
+      /^## .*?(赞助|贊助|sponsor|スポンサー|후원|спонсор)|assets\/partners\//im,
+    );
+  });
+});
 
-const sponsorRows = (text: string) =>
-  (sponsorSection(text).match(/<tr>/g) ?? []).length;
+it("links the Acorn README to the current Oak domain", () => {
+  expect(read("README.md")).toContain("https://cn.oak.qingshukeji.top");
+});
 
-const english = read("README.md");
-
-describe.each(READMES)("%s", (file) => {
+describe.each(READMES.slice(1))("%s", (file) => {
   it("exists", () => {
     expect(existsSync(path.join(ROOT, file))).toBe(true);
   });
@@ -64,17 +59,7 @@ describe.each(READMES)("%s", (file) => {
     }
   });
 
-  it("keeps the same heading structure as the English README", () => {
-    expect(headingLevels(text)).toEqual(headingLevels(english));
+  it("keeps the same heading structure as the Simplified Chinese README", () => {
+    expect(headingLevels(text)).toEqual(headingLevels(reference));
   });
-
-  it("keeps the same number of sponsor rows as the English README", () => {
-    expect(sponsorRows(text)).toBe(sponsorRows(english));
-  });
-
-  if (!REGIONAL_SPONSOR_VARIANTS.has(file)) {
-    it("keeps every HTML link and image in the same order as the English README", () => {
-      expect(htmlLinks(text)).toEqual(htmlLinks(english));
-    });
-  }
 });

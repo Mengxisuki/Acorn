@@ -398,7 +398,7 @@ mod tests {
             for format in formats_for(&app) {
                 let input = ApplyInput {
                     app: app.clone(),
-                    base: "https://oak.qingshukeji.top",
+                    base: "https://cn.oak.qingshukeji.top",
                     api_key: "sk-test",
                     key_id: 1,
                     key_name: "test",
@@ -436,7 +436,7 @@ mod tests {
     #[test]
     // 逐项核对与各工具预设一致的地址写法。
     fn endpoints_follow_each_tools_convention() {
-        let base = "https://oak.qingshukeji.top";
+        let base = "https://cn.oak.qingshukeji.top";
         assert_eq!(
             endpoint_for(&AppType::Claude, OakFormat::Anthropic, base),
             base

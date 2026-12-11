@@ -5,11 +5,11 @@ import { I18nextProvider } from "react-i18next";
 import zh from "@/i18n/locales/zh.json";
 import { ApiKeySection } from "@/components/providers/forms/shared/ApiKeySection";
 
-describe("TokenPlus description", () => {
-  it("renders the complete Chinese introduction below the key input", async () => {
+describe("Legacy promotion metadata", () => {
+  it("keeps the field hint when a preset still carries a promotion key", async () => {
     const i18n = createInstance();
     await i18n.init({ lng: "zh", resources: { zh: { translation: zh } } });
-    render(
+    const { container } = render(
       <I18nextProvider i18n={i18n}>
         <ApiKeySection
           value=""
@@ -18,11 +18,11 @@ describe("TokenPlus description", () => {
           shouldShowLink
           websiteUrl="https://www.tokenplus.cn/workspace"
           partnerPromotionKey="tokenplus"
+          hint="API key hint"
         />
       </I18nextProvider>,
     );
-    expect(
-      screen.getByText(zh.providerForm.partnerPromotion.tokenplus),
-    ).toBeVisible();
+    expect(screen.getByText("API key hint")).toBeVisible();
+    expect(container.textContent).not.toContain("TokenPlus");
   });
 });

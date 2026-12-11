@@ -13,7 +13,7 @@
 - 工具：18 个工具全部展示，统一流程为“选择或新建密钥 → 选模型 → 写入配置”。
 - 删除：供应商管理界面与预设、通用供应商、聚合（stack）模式、云同步（WebDAV/S3/自动同步）、各工具的官方账号登录。
 - 保留：MCP、Skills、提示词、会话、用量等其他模块。
-- 路由网关：保留本地代理的“路由”能力，作为内置 Oak 网关，按 Oak `/api/status` 的 `server_address` + `api_info` 顺序做地址顺延（例：`oak.qingshukeji.top` 失败改用 `cn.oak.qingshukeji.top`）。网关配置内置，用户不可配置、修改或查看。
+- 路由网关：保留本地代理的“路由”能力，作为内置 Oak 网关，按 Oak `/api/status` 的 `server_address` + `api_info` 顺序做地址顺延，内置兜底地址为 `cn.oak.qingshukeji.top`。网关配置内置，用户不可配置、修改或查看。
 - 品牌：名称 Acorn，logo 用用户提供的橡树图；自动更新指向 `Mengxisuki/Acorn` 的 GitHub Releases。
 
 验收：浏览器授权后，各工具实际通过 Oak 完成调用；退出登录后令牌在 Oak 侧失效；构建、类型检查、单元测试通过。

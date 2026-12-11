@@ -26,61 +26,27 @@ interface DatabaseUpgradeProps {
   };
 }
 
-// checking: 启动时检查是否有可用更新
 // upgradable: 有可用更新，升级应用即可解决
 // incompatible: 已是最新版本但数据库仍过新（可能来自第三方客户端），升级无法解决
 // updating: 正在下载/安装更新
 // error: 升级过程出错
-type Phase = "checking" | "upgradable" | "incompatible" | "updating" | "error";
+type Phase = "upgradable" | "incompatible" | "updating" | "error";
 
 interface DownloadProgress {
   downloaded: number;
   total: number | null;
 }
 
-/**
- * 数据库版本过新（应用过旧）时的应用内恢复界面。
- *
- * 启动时先检查是否有可用更新：
- * - 有 → 提供「升级应用」一键下载+安装+重启，并展示下载进度条。
- * - 无 → 说明当前已是最新版本但数据库仍不兼容（通常由第三方客户端或更高版本创建），
- *   升级无法解决，及时提醒用户备份后改用兼容客户端或等待官方支持。
- */
+/** 数据库版本过新时，用户可手动升级应用并查看下载进度。 */
 export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
   const { t } = useTranslation();
-  const [phase, setPhase] = useState<Phase>("checking");
-  const [availableVersion, setAvailableVersion] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("upgradable");
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const unlistenRef = useRef<(() => void) | null>(null);
 
   const dbVersion = payload.db_version;
   const supportedVersion = payload.supported_version;
-
-  // 启动时检查可用更新，决定 upgradable / incompatible
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const version = await invoke<string | null>(
-          "check_app_update_available",
-        );
-        if (cancelled) return;
-        if (version) {
-          setAvailableVersion(version);
-          setPhase("upgradable");
-        } else {
-          setPhase("incompatible");
-        }
-      } catch {
-        // 检查失败（如离线）：仍允许尝试升级，避免完全卡死
-        if (!cancelled) setPhase("upgradable");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -175,22 +141,6 @@ export function DatabaseUpgrade({ payload }: DatabaseUpgradeProps) {
             </p>
           )}
         </div>
-
-        {phase === "checking" && (
-          <p className="flex items-center gap-2 text-sm text-fg-2">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {t("dbUpgrade.checking", "正在检查可用更新…")}
-          </p>
-        )}
-
-        {phase === "upgradable" && availableVersion && (
-          <p className="text-sm text-fg-2">
-            {t("dbUpgrade.updateAvailable", {
-              version: availableVersion,
-              defaultValue: "发现新版本 v{{version}}，升级后即可继续使用。",
-            })}
-          </p>
-        )}
 
         {phase === "incompatible" && (
           <div className="space-y-2 rounded-lg border border-transparent bg-danger-soft p-3 text-sm text-danger-text">
