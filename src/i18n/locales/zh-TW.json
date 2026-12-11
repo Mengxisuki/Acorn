@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "已登入 Oak"
     },
-    "keys": {
-      "create": "新增金鑰",
-      "createTitle": "新增 Oak API 金鑰",
-      "createDescription": "新金鑰本身不限額度、永不過期，仍受 Oak 帳號餘額與分組約束。需要限額時可到 Oak 網頁編輯。",
-      "nameLabel": "金鑰名稱",
-      "created": "已建立金鑰 {{name}}"
-    },
     "tool": {
       "title": "在 {{app}} 中使用 Oak",
       "current": "目前使用金鑰 {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "選擇 API 金鑰",
       "loading": "載入中…",
       "keyUnavailable": "{{name}}（無法使用）",
-      "noKeys": "你還沒有 API 金鑰，請先新增一個。",
+      "noKeys": "你還沒有 API 金鑰，請先在 Oak 平台建立。",
       "loadingModels": "正在載入模型…",
       "formatLabel": "介面協定",
       "modelLabel": "模型",

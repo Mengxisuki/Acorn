@@ -21,7 +21,7 @@ export const oakKeys = {
   all: ["oak"] as const,
   // 登录状态；登录、退出、令牌失效时刷新。
   status: () => [...oakKeys.all, "status"] as const,
-  // Key 列表；新建 Key 后刷新。
+  // Key 列表。
   keys: () => [...oakKeys.all, "keys"] as const,
   // 模型目录按工具与 Key 区分。
   catalog: (app: AppId, keyId: number) =>
@@ -123,16 +123,6 @@ export function useOakSignOut() {
       client.removeQueries({ queryKey: [...oakKeys.all, "catalog"] });
       void client.invalidateQueries({ queryKey: oakKeys.status() });
     },
-  });
-}
-
-export function useOakCreateKey() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: oakApi.createKey,
-    onSuccess: () =>
-      void client.invalidateQueries({ queryKey: oakKeys.keys() }),
-    onError: (error) => refreshIfSignedOut(client, error),
   });
 }
 

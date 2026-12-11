@@ -979,7 +979,7 @@ function App() {
     return null;
   };
 
-  // 工具页主内容：Oak 登录与“选择/新建密钥 → 选模型 → 写入配置”面板
+  // 工具页主内容：Oak 登录与“选择密钥 → 选模型 → 写入配置”面板
   const renderProviderList = () => (
     <div
       ref={providerScrollContainerRef}

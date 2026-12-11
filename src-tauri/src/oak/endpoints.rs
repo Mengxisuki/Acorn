@@ -173,7 +173,7 @@ pub(crate) async fn bases() -> Vec<String> {
 
 /// 按线路顺序发送请求：网络层失败（连不上、超时）或网关类 5xx 时换下一条线路。
 ///
-/// `idempotent=false` 的请求（如新建 Key）只在“连接没建立”时换线，
+/// `idempotent=false` 的请求只在“连接没建立”时换线，
 /// 已经发出的写请求不重放，避免在两条线路上各创建一次。
 pub(crate) async fn send<F>(idempotent: bool, build: F) -> Result<reqwest::Response, OakError>
 where

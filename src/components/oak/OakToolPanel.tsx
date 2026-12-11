@@ -1,5 +1,5 @@
 // 图标仅作装饰，均设置 aria-hidden，按钮文字承载可访问名称。
-import { Loader2, LogOut, Plus } from "lucide-react";
+import { Loader2, LogOut } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,8 +32,6 @@ import {
 } from "@/lib/query/oak";
 import { toast } from "@/lib/toast";
 
-import { OakCreateKeyDialog } from "./OakCreateKeyDialog";
-
 // status 由上层的 OakToolView 传入，这里只在已登录时渲染。
 interface OakToolPanelProps {
   /** 当前工具；决定可选协议与写入目标 */
@@ -55,7 +53,7 @@ type TierField = (typeof TIER_FIELDS)[number];
 const isUsableKey = (key: OakKey) => key.status === 1;
 
 /**
- * 工具页的 Oak 配置面板：选择或新建 Key → 选协议与模型 → 写入工具配置。
+ * 工具页的 Oak 配置面板：选择 Key → 选协议与模型 → 写入工具配置。
  *
  * 选项全部来自 Oak 当前返回的目录；写入时后端还会重新核对，界面过期不会写出无权调用的模型。
  */
@@ -76,8 +74,6 @@ export function OakToolPanel(props: OakToolPanelProps) {
   const [keyId, setKeyId] = useState<number | null>(null);
   const [format, setFormat] = useState<OakFormat | null>(null);
   const [models, setModels] = useState<OakModels>({ model: "" });
-  // 新建密钥对话框的开关；新建成功后会自动选中新 Key。
-  const [createOpen, setCreateOpen] = useState(false);
   // 目录按“工具 + Key”缓存，切换回已看过的组合时不重复请求。
   const catalog = useOakCatalog(props.appId, keyId);
 
@@ -93,7 +89,7 @@ export function OakToolPanel(props: OakToolPanelProps) {
     const bound = keys.data.find((key) => key.id === binding.data?.keyId);
     // 已绑定的 Key 优先；它被删除或停用后退回第一个可用 Key。
     const initial = bound ?? keys.data.find(isUsableKey);
-    // 没有可用 Key 时保持未选择，界面提示新建。
+    // 没有可用 Key 时保持未选择。
     if (initial) setKeyId(initial.id);
   }, [keys.data, binding.data, keyId]);
 
@@ -268,11 +264,6 @@ export function OakToolPanel(props: OakToolPanelProps) {
                 ))}
               </SelectContent>
             </Select>
-            {/* 新建入口始终可用，即使已有 Key */}
-            <Button variant="neutral" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              {t("oak.keys.create")}
-            </Button>
           </div>
           {keys.isError && (
             // Key 列表读取失败时显示 Oak 返回的原因
@@ -281,7 +272,7 @@ export function OakToolPanel(props: OakToolPanelProps) {
             </p>
           )}
           {keys.data && keys.data.length === 0 && (
-            // 空列表提示：引导用户新建 Key
+            // 空列表提示
             <p className="text-caption text-fg-3">{t("oak.tool.noKeys")}</p>
           )}
         </div>
@@ -401,14 +392,6 @@ export function OakToolPanel(props: OakToolPanelProps) {
         </div>
       </section>
 
-      {/* 默认名称带上工具名，便于在 Oak 网页区分各工具使用的 Key */}
-      <OakCreateKeyDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        defaultName={`Acorn-${appName}`}
-        // 新建成功后直接切到新 Key，并重新加载它的模型目录
-        onCreated={(key) => changeKey(String(key.id))}
-      />
     </div>
   );
 }

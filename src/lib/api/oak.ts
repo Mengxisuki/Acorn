@@ -90,9 +90,6 @@ export const oakApi = {
   cancelSignIn: (): Promise<void> => invoke("oak_cancel_sign_in"),
   signOut: (): Promise<OakSignOutResult> => invoke("oak_sign_out"),
   listKeys: (): Promise<OakKey[]> => invoke("oak_list_keys"),
-  // 新建的 Key 不限额度、永不过期。
-  createKey: (name: string): Promise<OakKey> =>
-    invoke("oak_create_key", { name }),
   toolCatalog: (app: AppId, keyId: number): Promise<OakFormatModels[]> =>
     invoke("oak_tool_catalog", { app, keyId }),
   toolBinding: (app: AppId): Promise<OakBinding | null> =>

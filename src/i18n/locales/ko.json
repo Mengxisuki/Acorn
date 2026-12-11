@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "Oak에 로그인됨"
     },
-    "keys": {
-      "create": "새 키",
-      "createTitle": "Oak API 키 만들기",
-      "createDescription": "새 키 자체에는 한도나 만료가 없지만 Oak 계정 잔액과 그룹은 그대로 적용됩니다. 제한이 필요하면 Oak 웹사이트에서 편집하세요.",
-      "nameLabel": "키 이름",
-      "created": "키 {{name}}을(를) 만들었습니다"
-    },
     "tool": {
       "title": "{{app}}에서 Oak 사용",
       "current": "사용 중인 키 {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "API 키 선택",
       "loading": "불러오는 중…",
       "keyUnavailable": "{{name}} (사용 불가)",
-      "noKeys": "아직 API 키가 없습니다. 먼저 하나 만드세요.",
+      "noKeys": "아직 API 키가 없습니다. Oak 플랫폼에서 먼저 만드세요.",
       "loadingModels": "모델을 불러오는 중…",
       "formatLabel": "프로토콜",
       "modelLabel": "모델",

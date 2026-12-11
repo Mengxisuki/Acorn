@@ -8,14 +8,14 @@
 
 ## 简介
 
-Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权见 `LICENSE`）改造：去掉手动的“供应商”管理，改为登录 [Oak 平台](https://cn.oak.qingshukeji.top)后，在各工具页选择或新建 Oak API 密钥、选择模型，Acorn 自动写入工具配置。MCP、Skills、提示词、会话、用量等模块保留。
+Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权见 `LICENSE`）改造：去掉手动的“供应商”管理，改为登录 [Oak 平台](https://cn.oak.qingshukeji.top)后，在各工具页选择已有的 Oak API 密钥、选择模型，Acorn 自动写入工具配置。MCP、Skills、提示词、会话、用量等模块保留。
 
 支持的工具：Claude Code、Claude Desktop、Codex、Gemini CLI、Grok Build、OpenCode、OpenClaw、Hermes、Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Antigravity、Oh My Pi、Copilot CLI、WorkBuddy、CodeBuddy、ZCode、Qoder CLI。
 
 ## 使用流程
 
 1. 在任一工具页点“在浏览器中登录”，系统浏览器打开 Oak 授权页；登录并完成二次验证后自动回到 Acorn。
-2. 选择已有的 API 密钥，或点“新建密钥”。
+2. 选择已有的 API 密钥。
 3. 选择接口协议（工具支持多种时）和模型，点“写入配置”。
 
 退出登录会请求 Oak 撤销桌面令牌；已写入工具的 API 密钥不受影响，可在 Oak 网页管理。
@@ -31,7 +31,7 @@ Acorn 基于 [CC Switch](https://github.com/farion1231/cc-switch)（MIT，版权
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/components/oak/` | Oak 登录卡、工具配置面板、新建密钥对话框 |
+| `src/components/oak/` | Oak 登录卡、工具配置面板 |
 | `src/lib/api/oak.ts`、`src/lib/query/oak.ts` | Oak 命令封装、错误翻译、React Query 查询与变更 |
 | `src-tauri/src/oak/` | Oak 业务：`endpoints` 线路顺延、`login` PKCE 登录、`credential` 令牌存放、`api` Oak 接口、`tools` 工具协议与托管卡写入 |
 | `src-tauri/src/commands/oak.rs` | Oak 相关 Tauri 命令 |

@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "Oak にサインイン中"
     },
-    "keys": {
-      "create": "新しいキー",
-      "createTitle": "Oak API キーを作成",
-      "createDescription": "新しいキー自体には利用上限や有効期限がありませんが、Oak アカウントの残高とグループは適用されます。制限が必要な場合は Oak のウェブサイトで編集してください。",
-      "nameLabel": "キー名",
-      "created": "キー {{name}} を作成しました"
-    },
     "tool": {
       "title": "{{app}} で Oak を使う",
       "current": "使用中のキー {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "API キーを選択",
       "loading": "読み込み中…",
       "keyUnavailable": "{{name}}（使用不可）",
-      "noKeys": "API キーがまだありません。作成してから続行してください。",
+      "noKeys": "API キーがまだありません。Oak プラットフォームで作成してください。",
       "loadingModels": "モデルを読み込み中…",
       "formatLabel": "プロトコル",
       "modelLabel": "モデル",

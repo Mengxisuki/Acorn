@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "已登录 Oak"
     },
-    "keys": {
-      "create": "新建密钥",
-      "createTitle": "新建 Oak API 密钥",
-      "createDescription": "新密钥本身不限额度、永不过期，仍受 Oak 账号余额和分组约束。需要限额时可到 Oak 网页编辑。",
-      "nameLabel": "密钥名称",
-      "created": "已创建密钥 {{name}}"
-    },
     "tool": {
       "title": "在 {{app}} 中使用 Oak",
       "current": "当前使用密钥 {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "选择 API 密钥",
       "loading": "加载中…",
       "keyUnavailable": "{{name}}（不可用）",
-      "noKeys": "你还没有 API 密钥，请先新建一个。",
+      "noKeys": "你还没有 API 密钥，请先在 Oak 平台创建。",
       "loadingModels": "正在加载模型…",
       "formatLabel": "接口协议",
       "modelLabel": "模型",

@@ -133,25 +133,6 @@ pub(crate) async fn list_keys(token: &str) -> Result<Vec<OakKey>, OakError> {
     Ok(page.items)
 }
 
-/// 新建一个不限额度、永不过期的 Key；额度与分组仍受 Oak 账号本身约束。
-// 新建是写操作，`idempotent=false`：线路已收到请求时不再换线重放，避免重复创建。
-pub(crate) async fn create_key(token: &str, name: &str) -> Result<OakKey, OakError> {
-    // 额度与有效期交给 Oak 账号管理，Key 本身不设额外限制；分组留空表示使用账号默认分组。
-    let body = serde_json::json!({
-        "name": name,
-        "remain_quota": 0,
-        "unlimited_quota": true,
-        "expired_time": -1,
-        "group": "",
-    });
-    call(token, false, |base| {
-        crate::proxy::http_client::get()
-            .post(format!("{base}/api/token/"))
-            .json(&body)
-    })
-    .await
-}
-
 #[derive(Debug, Deserialize)]
 // reveal 接口返回不带前缀的明文 Key。
 struct RevealedKey {

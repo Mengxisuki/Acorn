@@ -1603,7 +1603,6 @@ pub fn run() {
             commands::oak_cancel_sign_in,
             commands::oak_sign_out,
             commands::oak_list_keys,
-            commands::oak_create_key,
             commands::oak_tool_catalog,
             commands::oak_tool_binding,
             commands::oak_apply_tool,

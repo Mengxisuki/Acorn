@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "Oak'a giriş yapıldı"
     },
-    "keys": {
-      "create": "Yeni anahtar",
-      "createTitle": "Oak API anahtarı oluştur",
-      "createDescription": "Yeni anahtarın kendine ait kota veya süre sınırı yoktur; Oak hesabınızın bakiyesi ve grupları yine geçerlidir. Sınır eklemek için Oak web sitesinde düzenleyin.",
-      "nameLabel": "Anahtar adı",
-      "created": "{{name}} anahtarı oluşturuldu"
-    },
     "tool": {
       "title": "{{app}} içinde Oak kullan",
       "current": "Kullanılan anahtar {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "API anahtarı seçin",
       "loading": "Yükleniyor…",
       "keyUnavailable": "{{name}} (kullanılamaz)",
-      "noKeys": "Henüz API anahtarınız yok. Devam etmek için bir tane oluşturun.",
+      "noKeys": "Henüz API anahtarınız yok. Devam etmek için Oak platformunda bir tane oluşturun.",
       "loadingModels": "Modeller yükleniyor…",
       "formatLabel": "Protokol",
       "modelLabel": "Model",

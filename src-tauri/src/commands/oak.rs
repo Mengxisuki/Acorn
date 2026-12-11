@@ -1,4 +1,4 @@
-//! Oak 平台相关的 Tauri 命令：登录 / 退出、Key 列表与新建、各工具的模型目录与写入。
+//! Oak 平台相关的 Tauri 命令：登录 / 退出、Key 列表、各工具的模型目录与写入。
 //!
 //! 错误统一返回 [`OakError`]（`{ code, message }`），界面按 code 翻译。
 //! 写入工具配置会读写本机文件，放在阻塞线程池里执行，不占用异步运行时。
@@ -56,20 +56,6 @@ pub async fn oak_sign_out(state: State<'_, AppState>) -> Result<SignOutResult, O
 pub async fn oak_list_keys(state: State<'_, AppState>) -> Result<Vec<OakKey>, OakError> {
     let token = oak::require_token(&state.db)?;
     oak::forget_if_unauthorized(&state.db, api::list_keys(&token).await)
-}
-
-#[tauri::command]
-pub async fn oak_create_key(state: State<'_, AppState>, name: String) -> Result<OakKey, OakError> {
-    // 去掉首尾空白后再校验长度。
-    let name = name.trim().to_string();
-    // 与 Oak 的名称长度上限一致，提前在本机拒绝，避免一次必然失败的请求。
-    if name.is_empty() || name.chars().count() > 50 {
-        return Err(OakError::InvalidInput(
-            "API key name must be 1 to 50 characters".into(),
-        ));
-    }
-    let token = oak::require_token(&state.db)?;
-    oak::forget_if_unauthorized(&state.db, api::create_key(&token, &name).await)
 }
 
 /// 某个工具在某个 Key 下可选的协议与模型

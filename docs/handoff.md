@@ -5,12 +5,12 @@
 
 ## 目标与验收
 
-把 CC Switch 分支改造成 Acorn：删除手动“供应商”管理，改为登录 Oak 平台后在各工具页选择或新建 Oak 密钥，一键写入工具配置。
+把 CC Switch 分支改造成 Acorn：删除手动“供应商”管理，改为登录 Oak 平台后在各工具页选择已有的 Oak 密钥，一键写入工具配置。
 
 已确认的决定：
 
 - 登录：系统浏览器授权，回环地址 + PKCE（RFC 8252 / RFC 7636），换取限定范围的 Oak PAT。
-- 工具：18 个工具全部展示，统一流程为“选择或新建密钥 → 选模型 → 写入配置”。
+- 工具：18 个工具全部展示，统一流程为“选择密钥 → 选模型 → 写入配置”。
 - 删除：供应商管理界面与预设、通用供应商、聚合（stack）模式、云同步（WebDAV/S3/自动同步）、各工具的官方账号登录。
 - 保留：MCP、Skills、提示词、会话、用量等其他模块。
 - 路由网关：保留本地代理的“路由”能力，作为内置 Oak 网关，按 Oak `/api/status` 的 `server_address` + `api_info` 顺序做地址顺延，内置兜底地址为 `cn.oak.qingshukeji.top`。网关配置内置，用户不可配置、修改或查看。
@@ -39,7 +39,7 @@ Acorn 侧：
 
 ## 本轮新增（2026-12-09 17:31:41 +00:00）
 
-- 前端：`src/components/oak/`（登录卡、工具配置面板、新建密钥）、`src/lib/api/oak.ts`、`src/lib/query/oak.ts`；`App.tsx` 的工具页改为 `OakToolView`，并删除供应商列表、新增/编辑/复制/移除、用量脚本、终端、模式面板、云同步提示等入口；启动时的路由接管失败改为 toast 提示。八种语言已补 `oak.*` 文案。
+- 前端：`src/components/oak/`（登录卡、工具配置面板）、`src/lib/api/oak.ts`、`src/lib/query/oak.ts`；`App.tsx` 的工具页改为 `OakToolView`，并删除供应商列表、新增/编辑/复制/移除、用量脚本、终端、模式面板、云同步提示等入口；启动时的路由接管失败改为 toast 提示。八种语言已补 `oak.*` 文案。
 - 删除无调用方的命令 `add_provider_to_live_config`、`remove_provider_from_live_config`（含注册、前端封装与测试中的调用）。
 - 测试：`tests/integration/App.test.tsx` 删除已移除的供应商流程用例，新增 Oak 登录流程用例；新增 `tests/components/OakToolPanel.test.tsx`；MSW 增加 Oak 命令。
 - 修改后重跑 Vitest 全量：376 个文件中 374 通过；`ciWorkflow` 已通过把 `secret_store.rs`、`oak/credential.rs` 加入 `.github/workflows/ci.yml` 的 macOS 路径修复；剩余 `tests/config/readmeParity.test.ts` 21 项失败，原因是 README.md 已改写为 Acorn，而 7 份多语言 README 仍是 CC Switch 内容（待用户决定删除或改写，见下方第 7 项）。

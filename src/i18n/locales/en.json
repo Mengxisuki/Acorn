@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "Signed in to Oak"
     },
-    "keys": {
-      "create": "New key",
-      "createTitle": "Create an Oak API key",
-      "createDescription": "The new key has no quota or expiry limit of its own; your Oak account balance and groups still apply. Edit it on the Oak website to add limits.",
-      "nameLabel": "Key name",
-      "created": "Created key {{name}}"
-    },
     "tool": {
       "title": "Use Oak in {{app}}",
       "current": "Using key {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "Select an API key",
       "loading": "Loading…",
       "keyUnavailable": "{{name}} (unavailable)",
-      "noKeys": "You have no API keys yet. Create one to continue.",
+      "noKeys": "You have no API keys yet. Create one on the Oak platform to continue.",
       "loadingModels": "Loading models…",
       "formatLabel": "Protocol",
       "modelLabel": "Model",

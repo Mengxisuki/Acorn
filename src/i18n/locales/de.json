@@ -5795,13 +5795,6 @@
     "account": {
       "signedIn": "Bei Oak angemeldet"
     },
-    "keys": {
-      "create": "Neuer Schlüssel",
-      "createTitle": "Oak-API-Schlüssel erstellen",
-      "createDescription": "Der neue Schlüssel hat selbst kein Kontingent und kein Ablaufdatum; Guthaben und Gruppen deines Oak-Kontos gelten weiterhin. Für Limits bearbeite ihn auf der Oak-Website.",
-      "nameLabel": "Schlüsselname",
-      "created": "Schlüssel {{name}} erstellt"
-    },
     "tool": {
       "title": "Oak in {{app}} verwenden",
       "current": "Verwendet Schlüssel {{key}} · {{model}}",
@@ -5810,7 +5803,7 @@
       "keyPlaceholder": "API-Schlüssel wählen",
       "loading": "Wird geladen…",
       "keyUnavailable": "{{name}} (nicht verfügbar)",
-      "noKeys": "Du hast noch keinen API-Schlüssel. Erstelle zuerst einen.",
+      "noKeys": "Du hast noch keinen API-Schlüssel. Erstelle zuerst einen auf der Oak-Plattform.",
       "loadingModels": "Modelle werden geladen…",
       "formatLabel": "Protokoll",
       "modelLabel": "Modell",
