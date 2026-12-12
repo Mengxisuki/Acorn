@@ -447,9 +447,9 @@ fn normalization_never_overwrites_a_user_table() {
 
     let doc = live_config();
     assert_key_in_route(&doc, "https://relay.example/v1", "sk-legacy");
-    let mine = table(&doc["model_providers"]["cc-switch"], "cc-switch");
+    let mine = table(&doc["model_providers"]["acorn"], "acorn");
     let expected: Table = toml::from_str::<Table>(user_table).expect("parse user table")
-        ["model_providers"]["cc-switch"]
+        ["model_providers"]["acorn"]
         .as_table()
         .expect("user table")
         .clone();
